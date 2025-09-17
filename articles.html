@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Articles - Daily Science Digest</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Top bar -->
+    <div class="top-bar">
+        <div class="container">
+            <span>Daily Science Digest App</span>
+            <span>•</span>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="header-left">
+                    <h1>Daily Science Digest</h1>
+                    <div class="category-filter">
+                        <button class="btn" id="categoryBtn">
+                            Categories (<span id="categoryCount">All</span>)
+                            <svg class="icon" viewBox="0 0 20 20" fill="currentColor">
+                                <path d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 10.94l3.71-3.71a.75.75 0 1 1 1.06 1.06l-4.24 4.24a.75.75 0 0 1-1.06 0L5.21 8.29a.75.75 0 0 1 .02-1.08z"/>
+                            </svg>
+                        </button>
+                        <div class="category-dropdown" id="categoryDropdown">
+                            <div class="category-content">
+                                <div class="category-item">
+                                    <label>
+                                        <input type="checkbox" value="all" checked>
+                                        <span>All</span>
+                                    </label>
+                                </div>
+                                <!-- Categories will be populated by JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <select class="btn" id="languageSelect">
+                        <option value="en">English</option>
+                        <option value="zh">中文</option>
+                        <option value="es">Español</option>
+                        <option value="fr">Français</option>
+                        <option value="pt">Português</option>
+                        <option value="de">Deutsch</option>
+                        <option value="he">עברית</option>
+                        <option value="ru">Русский</option>
+                        <option value="ja">日本語</option>
+                        <option value="ko">한국어</option>
+                        <option value="it">Italiano</option>
+                        <option value="tr">Türkçe</option>
+                        <option value="ar">العربية</option>
+                    </select>
+                </div>
+            </div>
+            <p class="subtitle">Latest scientific discoveries from the past 48 hours</p>
+        </div>
+    </header>
+
+    <!-- Main content -->
+    <main class="main">
+        <div class="container">
+            <!-- Loading spinner -->
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <span id="loadingText">Loading articles...</span>
+            </div>
+
+            <!-- Error message -->
+            <div class="error" id="error" style="display: none;">
+                <p id="errorText">Error loading articles</p>
+                <button class="btn" onclick="location.reload()">Try again</button>
+            </div>
+
+            <!-- Articles grid -->
+            <div class="articles-grid" id="articlesGrid">
+                <!-- Articles will be populated by JavaScript -->
+            </div>
+
+            <!-- No articles message -->
+            <div class="no-articles" id="noArticles" style="display: none;">
+                <p>No articles found for the selected category.</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-links">
+                <a href="terms.html">Terms</a>
+                <a href="policy.html">Privacy Policy</a>
+                <a href="about.html">About</a>
+            </div>
+            <p class="mission">Our mission is to democratize scientific knowledge and keep the world informed about the latest discoveries. We aggregate and present scientific articles from open access sources to promote science literacy and accessibility.</p>
+            <p class="copyright">© 2025 Daily Science Digest. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>

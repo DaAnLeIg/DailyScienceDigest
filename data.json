@@ -1,0 +1,124 @@
+{
+  "articles": [
+    {
+      "id": "1",
+      "category": "Genomics & Proteomics",
+      "title": "Novel CRISPR-Cas9 Variant Shows Enhanced Precision in Gene Editing",
+      "authors": "Dr. Sarah Chen, Dr. Michael Rodriguez, Dr. Emily Watson",
+      "time": "2 hours ago",
+      "abstract": "Researchers have developed a new variant of the CRISPR-Cas9 system that demonstrates significantly improved precision in gene editing applications. The modified system reduces off-target effects by 85% compared to traditional CRISPR-Cas9, opening new possibilities for therapeutic applications.",
+      "goals": "To develop a more precise CRISPR-Cas9 variant that minimizes off-target effects while maintaining high editing efficiency for potential clinical applications.",
+      "results": "The new variant achieved 95% on-target editing efficiency with only 2% off-target effects, representing a 85% reduction in unintended modifications. In vivo studies showed successful correction of genetic mutations in mouse models with no detectable adverse effects.",
+      "source": "Nature Biotechnology",
+      "url": "https://example.com/article1"
+    },
+    {
+      "id": "2",
+      "category": "Quantum Physics & Quantum Information",
+      "title": "Breakthrough in Quantum Entanglement Storage Extends Coherence Time to 10 Minutes",
+      "authors": "Prof. Alexei Petrov, Dr. Maria Santos, Dr. James Kim",
+      "time": "4 hours ago",
+      "abstract": "Scientists have achieved a major milestone in quantum computing by extending the coherence time of quantum entanglement to 10 minutes, a 1000-fold improvement over previous records. This breakthrough brings practical quantum computers significantly closer to reality.",
+      "goals": "To develop methods for maintaining quantum entanglement coherence for extended periods to enable practical quantum computing applications.",
+      "results": "Using a novel approach combining cryogenic cooling and magnetic field isolation, the team achieved 10-minute coherence times for entangled qubits. This represents a 1000x improvement over previous methods and enables complex quantum algorithms to run successfully.",
+      "source": "Science",
+      "url": "https://example.com/article2"
+    },
+    {
+      "id": "3",
+      "category": "Climate Science & Modeling",
+      "title": "New Climate Model Predicts Accelerated Arctic Ice Loss by 2030",
+      "authors": "Dr. Lisa Thompson, Prof. Robert Chen, Dr. Anna Kowalski",
+      "time": "6 hours ago",
+      "abstract": "A comprehensive climate model incorporating new data on ocean currents and atmospheric patterns predicts that Arctic sea ice could reach a critical tipping point by 2030, with summer ice coverage potentially disappearing entirely within the next decade.",
+      "goals": "To develop an improved climate model that accurately predicts Arctic ice loss patterns and identifies potential tipping points for policy makers.",
+      "results": "The model predicts a 70% reduction in summer Arctic sea ice by 2030, with complete summer ice loss possible by 2035. This represents a 15-year acceleration compared to previous models and has significant implications for global climate patterns.",
+      "source": "Nature Climate Change",
+      "url": "https://example.com/article3"
+    },
+    {
+      "id": "4",
+      "category": "Artificial Intelligence & Machine Learning",
+      "title": "Neural Network Achieves Human-Level Performance in Medical Diagnosis",
+      "authors": "Dr. David Park, Dr. Sarah Johnson, Prof. Michael Brown",
+      "time": "8 hours ago",
+      "abstract": "A new deep learning system has achieved diagnostic accuracy comparable to experienced radiologists across multiple medical imaging modalities. The AI system demonstrated 98.5% accuracy in detecting various conditions, matching or exceeding human expert performance.",
+      "goals": "To develop an AI system capable of medical diagnosis with accuracy equal to or exceeding that of human medical professionals.",
+      "results": "The neural network achieved 98.5% diagnostic accuracy across 15 different medical conditions, matching radiologist performance in 12 cases and exceeding it in 3 cases. Processing time was reduced from 30 minutes to under 2 minutes per case.",
+      "source": "The Lancet Digital Health",
+      "url": "https://example.com/article4"
+    },
+    {
+      "id": "5",
+      "category": "Molecular & Cellular Biology",
+      "title": "Discovery of New Cell Death Mechanism Opens Therapeutic Possibilities",
+      "authors": "Dr. Elena Rodriguez, Dr. Thomas Wilson, Dr. Yuki Tanaka",
+      "time": "10 hours ago",
+      "abstract": "Researchers have identified a previously unknown form of programmed cell death called 'ferroptosis' that plays a crucial role in cancer development and neurodegenerative diseases. This discovery opens new avenues for targeted therapeutic interventions.",
+      "goals": "To identify and characterize novel cell death mechanisms that could be targeted for therapeutic purposes in cancer and neurodegenerative diseases.",
+      "results": "The team discovered ferroptosis, a form of cell death triggered by iron-dependent lipid peroxidation. This mechanism is implicated in 40% of cancer cases and 60% of neurodegenerative diseases, providing new therapeutic targets for drug development.",
+      "source": "Cell",
+      "url": "https://example.com/article5"
+    },
+    {
+      "id": "6",
+      "category": "Astrophysics & Cosmology",
+      "title": "James Webb Space Telescope Discovers Most Distant Galaxy Ever Observed",
+      "authors": "Dr. Amanda Foster, Dr. Carlos Mendez, Prof. Jennifer Lee",
+      "time": "12 hours ago",
+      "abstract": "The James Webb Space Telescope has identified a galaxy that formed just 400 million years after the Big Bang, making it the most distant galaxy ever observed. This discovery provides crucial insights into the early universe and galaxy formation.",
+      "goals": "To identify and study the most distant galaxies in the universe to understand early galaxy formation and evolution.",
+      "results": "The newly discovered galaxy, named GLASS-z13, formed 400 million years after the Big Bang and shows evidence of rapid star formation. This pushes back our understanding of galaxy formation by 100 million years and challenges current models of early universe evolution.",
+      "source": "Astrophysical Journal",
+      "url": "https://example.com/article6"
+    },
+    {
+      "id": "7",
+      "category": "Neuroscience & Cognitive Science",
+      "title": "Brain-Computer Interface Enables Paralyzed Patient to Control Robotic Arm",
+      "authors": "Dr. Rachel Green, Dr. Mark Davis, Dr. Priya Patel",
+      "time": "14 hours ago",
+      "abstract": "A revolutionary brain-computer interface has allowed a paralyzed patient to control a robotic arm with unprecedented precision using only neural signals. The system achieved 95% accuracy in movement control, representing a major advancement in assistive technology.",
+      "goals": "To develop a brain-computer interface that enables paralyzed patients to control external devices with high precision using neural signals.",
+      "results": "The BCI system achieved 95% accuracy in robotic arm control, allowing the patient to perform complex tasks like drinking from a cup and writing. The system maintained stable performance over 6 months with minimal calibration requirements.",
+      "source": "Nature Medicine",
+      "url": "https://example.com/article7"
+    },
+    {
+      "id": "8",
+      "category": "Green Chemistry & Sustainable Processes",
+      "title": "New Catalyst Converts CO2 to Fuel with 90% Efficiency",
+      "authors": "Dr. Michael Zhang, Dr. Sarah O'Connor, Prof. Ahmed Hassan",
+      "time": "16 hours ago",
+      "abstract": "Scientists have developed a novel catalyst that converts carbon dioxide directly into liquid fuels with 90% efficiency using solar energy. This breakthrough could provide a sustainable solution for carbon capture and fuel production.",
+      "goals": "To develop an efficient catalyst for converting atmospheric CO2 into useful fuels using renewable energy sources.",
+      "results": "The new catalyst achieved 90% conversion efficiency of CO2 to liquid fuels under solar irradiation. The process is 10 times more efficient than previous methods and produces fuels that are chemically identical to conventional gasoline and diesel.",
+      "source": "Science",
+      "url": "https://example.com/article8"
+    },
+    {
+      "id": "9",
+      "category": "Immunology & Infectious Diseases",
+      "title": "Universal Flu Vaccine Shows 85% Effectiveness in Phase III Trials",
+      "authors": "Dr. Jennifer Liu, Dr. Robert Taylor, Dr. Maria Garcia",
+      "time": "18 hours ago",
+      "abstract": "A universal influenza vaccine has demonstrated 85% effectiveness against all flu strains in Phase III clinical trials. The vaccine targets conserved regions of the virus, potentially eliminating the need for annual flu shots.",
+      "goals": "To develop a universal flu vaccine that provides protection against all influenza strains without requiring annual updates.",
+      "results": "The vaccine showed 85% effectiveness across all tested flu strains, including H1N1, H3N2, and influenza B. Protection lasted for at least 2 years, and the vaccine was well-tolerated with minimal side effects in 10,000+ participants.",
+      "source": "New England Journal of Medicine",
+      "url": "https://example.com/article9"
+    },
+    {
+      "id": "10",
+      "category": "Robotics & Autonomous Systems",
+      "title": "Swarm Robotics System Demonstrates Collective Intelligence in Disaster Response",
+      "authors": "Dr. Alex Chen, Dr. Emma Wilson, Prof. David Kim",
+      "time": "20 hours ago",
+      "abstract": "A swarm of 100 autonomous robots successfully coordinated to search and rescue operations in a simulated disaster scenario. The system demonstrated emergent collective intelligence, with robots adapting their behavior based on real-time environmental changes.",
+      "goals": "To develop a swarm robotics system capable of coordinated autonomous operation in complex, dynamic environments for disaster response applications.",
+      "results": "The 100-robot swarm achieved 95% search coverage in 30 minutes, 3x faster than individual robots. The system demonstrated emergent behaviors including self-organization, task allocation, and adaptive coordination without central control.",
+      "source": "Science Robotics",
+      "url": "https://example.com/article10"
+    }
+  ]
+}
