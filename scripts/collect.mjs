@@ -11,6 +11,10 @@ if(!digest.success)throw Error('All discovery sources failed; previous data.json
 let previous;try{previous=JSON.parse(await readFile(path,'utf8'))}catch{}
 if(digest.partial&&previous?.schema===3){const index=new Map(previous.articles.filter(a=>inWindow(a.date)).map(a=>[a.id,a]));for(const a of digest.articles)index.set(a.id,a);digest.articles=[...index.values()].sort((a,b)=>Date.parse(b.date)-Date.parse(a.date))}
 for(const a of digest.articles){a.categories=[...new Set([...a.categories,...classify(a)])];if(!reusableLicense(a.license)){a.abstract='';a.abstractAvailable=false;if(a.translations)for(const v of Object.values(a.translations))v.abstract=''}}
+// Preserve unchanged translations independently of provider availability.
+const previousById=new Map((previous?.articles||[]).map(a=>[a.id,a]));
+digest.articles=digest.articles.filter(a=>inWindow(a.date));
+for(const a of digest.articles){const p=previousById.get(a.id);if(p?.title===a.title&&p?.abstract===a.abstract&&p.translations)a.translations={...p.translations,...a.translations};}
 const endpoint=env.LIBRETRANSLATE_URL;
 if(endpoint){
   const url=new URL(endpoint);if(url.protocol!=='https:'&&url.hostname!=='localhost'&&url.hostname!=='127.0.0.1')throw Error('Translation service must use HTTPS');
