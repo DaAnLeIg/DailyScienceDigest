@@ -1,6 +1,6 @@
 import {readFile,writeFile,rename} from 'node:fs/promises';
 import {collect} from '../src/sources.mjs';
-import {inWindow,LANGUAGES,reusableLicense} from '../src/digest-core.mjs';
+import {inWindow,LANGUAGES,reusableLicense,classify,SECTIONS} from '../src/digest-core.mjs';
 const env=process.env;
 const path=new URL('../data.json',import.meta.url),tmp=new URL('../data.json.tmp',import.meta.url);
 const opts={contactEmail:env.UNPAYWALL_EMAIL||env.CONTACT_EMAIL,openAlexKey:env.OPENALEX_API_KEY,ncbiKey:env.NCBI_API_KEY,maxPages:env.SOURCE_MAX_PAGES,enrichmentLimit:env.UNPAYWALL_LIMIT,trialLimit:env.TRIAL_LIMIT};
@@ -10,7 +10,7 @@ for(const [k,v] of Object.entries(digest.statuses))console.log(k,v.state,v.count
 if(!digest.success)throw Error('All discovery sources failed; previous data.json retained.');
 let previous;try{previous=JSON.parse(await readFile(path,'utf8'))}catch{}
 if(digest.partial&&previous?.schema===3){const index=new Map(previous.articles.filter(a=>inWindow(a.date)).map(a=>[a.id,a]));for(const a of digest.articles)index.set(a.id,a);digest.articles=[...index.values()].sort((a,b)=>Date.parse(b.date)-Date.parse(a.date))}
-for(const a of digest.articles){if(!reusableLicense(a.license)){a.abstract='';a.abstractAvailable=false;if(a.translations)for(const v of Object.values(a.translations))v.abstract=''}}
+for(const a of digest.articles){a.categories=[...new Set([...a.categories,...classify(a)])];if(!reusableLicense(a.license)){a.abstract='';a.abstractAvailable=false;if(a.translations)for(const v of Object.values(a.translations))v.abstract=''}}
 const endpoint=env.LIBRETRANSLATE_URL;
 if(endpoint){
   const url=new URL(endpoint);if(url.protocol!=='https:'&&url.hostname!=='localhost'&&url.hostname!=='127.0.0.1')throw Error('Translation service must use HTTPS');
@@ -35,4 +35,5 @@ if(endpoint){
   digest.translation={configured:true,calls,errors,budgetExhausted:calls>=budget,timeLimitReached:Date.now()>=deadline};
 }else digest.translation={configured:false};
 await writeFile(tmp,JSON.stringify(digest,null,2)+'\n');await rename(tmp,path);
+console.log('Section counts:',Object.fromEntries(Object.entries(SECTIONS).map(([k,ids])=>[k,digest.articles.filter(a=>a.categories.some(c=>ids.includes(c))).length])));
 console.log('Published snapshot:',digest.articles.length,'articles',digest.generatedAt,'partial:',digest.partial);
