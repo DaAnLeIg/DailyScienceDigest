@@ -1,6 +1,6 @@
 {
   "schema": 3,
-  "generatedAt": "2026-12-23T20:10:20.605Z",
+  "generatedAt": "2026-12-23T21:45:14.957Z",
   "windowHours": 168,
   "articles": [
     {
@@ -12444,26 +12444,24 @@
       "language": "en",
       "license": "http://creativecommons.org/licenses/by/4.0/",
       "originalUrl": "https://doi.org/10.1080/26939169.2026.2784807",
-      "oaUrl": "https://www.tandfonline.com/doi/10.1080/26939169.2026.2784807",
+      "oaUrl": "https://doi.org/10.1080/26939169.2026.2784807",
       "isOA": true,
       "preprint": false,
       "retracted": false,
       "retractionNotice": false,
       "type": "journal-article",
       "sources": [
-        "DOAJ",
         "Crossref"
       ],
       "trialIds": [],
       "peerReviewed": false,
       "categories": [
-        "mathematics",
         "statistics",
         "education"
       ],
       "id": "doi:10.1080/26939169.2026.2784807",
       "abstractAvailable": false,
-      "category": "mathematics",
+      "category": "statistics",
       "verifiedTrials": []
     },
     {
@@ -53833,17 +53831,16 @@
       "source": "Artium Quaestiones",
       "authors": "Justyna Balisz-Schmelz",
       "abstract": "",
-      "language": "de en pl",
+      "language": "en",
       "license": "cc-by-nc-nd",
       "originalUrl": "https://doi.org/10.14746/aq.2026.37.5",
-      "oaUrl": "https://pressto.amu.edu.pl/index.php/aq/article/view/59703",
+      "oaUrl": "https://doi.org/10.14746/aq.2026.37.5",
       "isOA": true,
       "preprint": false,
       "retracted": false,
       "retractionNotice": false,
-      "type": "journal-article",
+      "type": "article",
       "sources": [
-        "DOAJ",
         "OpenAlex"
       ],
       "trialIds": [],
@@ -260944,26 +260941,28 @@
       "language": "en",
       "license": "http://creativecommons.org/licenses/by-nc/4.0/",
       "originalUrl": "https://doi.org/10.1029/2026gl126225",
-      "oaUrl": "https://doi.org/10.1029/2026gl126225",
+      "oaUrl": "https://doi.org/10.1029/2026GL126225",
       "isOA": true,
       "preprint": false,
       "retracted": false,
       "retractionNotice": false,
-      "type": "article",
+      "type": "journal-article",
       "sources": [
+        "DOAJ",
         "OpenAlex",
         "Crossref"
       ],
       "trialIds": [],
       "peerReviewed": false,
       "categories": [
+        "physics",
         "earthScience",
         "physicalOceanography",
         "marineBiology"
       ],
       "id": "doi:10.1029/2026gl126225",
       "abstractAvailable": false,
-      "category": "earthScience",
+      "category": "physics",
       "verifiedTrials": []
     },
     {
@@ -261350,29 +261349,31 @@
       "pmid": "",
       "pmcid": "",
       "source": "Geophysical Research Letters",
-      "authors": "S. Sheriff-Tadano, Marlene Klockmann, M. Kapsch, B. Liu, H. Kobayashi, Ruza F. Ivanovic, A. Abe-Ouchi, Masa Kageyama, Uwe Mikolajewicz, M. Prange, U. Merkel, X. Shi, Gerrit Lohmann, J. Zhu, Laurie C. Menviel, Eric D. Galbraith",
+      "authors": "Sam Sherriff‐Tadano, Marlene Klockmann, Marie‐Luise Kapsch, Bo Liu, Hidetaka Kobayashi, Ruza Ivanovic, Ayako Abe‐Ouchi, Masa Kageyama, Uwe Mikolajewicz, Matthias Prange, Ute Merkel, Xiaoxu Shi, Gerrit Lohmann, Jiang Zhu, Laurie Menviel, Eric Galbraith",
       "abstract": "Most climate models simulate a deeper Atlantic Meridional Overturning Circulation (AMOC) at the Last Glacial Maximum (LGM), despite proxy evidence for a shallower circulation. Using 29 simulations spanning PMIP2–PMIP4 and newer experiments, we show that the sign of LGM AMOC change is controlled by the relative increase in density of North Atlantic Deep Water (NADW) versus Antarctic Bottom Water (AABW). Models simulating a deep LGM AMOC exhibit a stronger increase in density of NADW than AABW. This is attributed to an overestimation of NADW salinity relative to AABW, which occurs with insufficient cooling (less than 3 K) and sea‐ice formation in the Southern Ocean and a large increase of wind stress over the North Atlantic. Our results thus identify Southern Ocean cooling and North Atlantic wind stress biases as key targets for improving simulations of the glacial AMOC.",
       "language": "en",
       "license": "cc-by",
       "originalUrl": "https://doi.org/10.1029/2026gl125359",
-      "oaUrl": "https://doi.org/10.1029/2026gl125359",
+      "oaUrl": "https://doi.org/10.1029/2026GL125359",
       "isOA": true,
       "preprint": false,
       "retracted": false,
       "retractionNotice": false,
-      "type": "article",
+      "type": "journal-article",
       "sources": [
+        "DOAJ",
         "OpenAlex"
       ],
       "trialIds": [],
       "peerReviewed": false,
       "categories": [
+        "physics",
         "earthScience",
         "physicalOceanography"
       ],
       "id": "doi:10.1029/2026gl125359",
       "abstractAvailable": true,
-      "category": "earthScience",
+      "category": "physics",
       "verifiedTrials": []
     },
     {
@@ -384834,136 +384835,6 @@
       "abstractAvailable": false,
       "category": "biology",
       "verifiedTrials": []
-    },
-    {
-      "title": "Constant selection on haplotypes can maintain genetic diversity and lead to cycles and chaos",
-      "doi": "",
-      "date": "2026-12-16T21:38:46.000Z",
-      "pmid": "",
-      "pmcid": "",
-      "source": "arXiv",
-      "authors": "Daniel B Weissman",
-      "abstract": "",
-      "language": "en",
-      "license": "",
-      "originalUrl": "http://arxiv.org/abs/2612.27555v1",
-      "oaUrl": "http://arxiv.org/abs/2612.27555v1",
-      "isOA": true,
-      "preprint": true,
-      "retracted": false,
-      "retractionNotice": false,
-      "type": "preprint",
-      "sources": [
-        "arXiv"
-      ],
-      "trialIds": [],
-      "peerReviewed": false,
-      "categories": [
-        "biology",
-        "genetics"
-      ],
-      "id": "provider:http://arxiv.org/abs/2612.27555",
-      "abstractAvailable": false,
-      "category": "biology",
-      "verifiedTrials": []
-    },
-    {
-      "title": "Discovering Open Source Software for Social Good with LLM Agents: A Curated Dataset",
-      "doi": "",
-      "date": "2026-12-16T21:27:00.000Z",
-      "pmid": "",
-      "pmcid": "",
-      "source": "arXiv",
-      "authors": "Mohamed Ouf, Ayomikun Odumuyiwa, Mariam Guizani",
-      "abstract": "",
-      "language": "en",
-      "license": "",
-      "originalUrl": "http://arxiv.org/abs/2612.27548v1",
-      "oaUrl": "http://arxiv.org/abs/2612.27548v1",
-      "isOA": true,
-      "preprint": true,
-      "retracted": false,
-      "retractionNotice": false,
-      "type": "preprint",
-      "sources": [
-        "arXiv"
-      ],
-      "trialIds": [],
-      "peerReviewed": false,
-      "categories": [
-        "healthcare",
-        "medicalAI"
-      ],
-      "id": "provider:http://arxiv.org/abs/2612.27548",
-      "abstractAvailable": false,
-      "category": "healthcare",
-      "verifiedTrials": []
-    },
-    {
-      "title": "Mobilizing Patient Outcome Analysis by Small Language Models",
-      "doi": "",
-      "date": "2026-12-16T21:25:19.000Z",
-      "pmid": "",
-      "pmcid": "",
-      "source": "arXiv",
-      "authors": "Ibra Niang, Yu Wu, Franck Dernoncourt, Ryan A. Rossi, I-Chan Huang, Qiunan Zhang, Xiaolei Huang",
-      "abstract": "",
-      "language": "en",
-      "license": "",
-      "originalUrl": "http://arxiv.org/abs/2612.27546v1",
-      "oaUrl": "http://arxiv.org/abs/2612.27546v1",
-      "isOA": true,
-      "preprint": true,
-      "retracted": false,
-      "retractionNotice": false,
-      "type": "preprint",
-      "sources": [
-        "arXiv"
-      ],
-      "trialIds": [],
-      "peerReviewed": false,
-      "categories": [
-        "medicine",
-        "healthcare",
-        "medicalAI"
-      ],
-      "id": "provider:http://arxiv.org/abs/2612.27546",
-      "abstractAvailable": false,
-      "category": "medicine",
-      "verifiedTrials": []
-    },
-    {
-      "title": "X-MECH: Compact Multimodal Wearable Representations for Participant-Independent Activity Recognition and Explainability Assessment",
-      "doi": "",
-      "date": "2026-12-16T20:19:07.000Z",
-      "pmid": "",
-      "pmcid": "",
-      "source": "arXiv",
-      "authors": "Franka Anyama Undie, Victor Agorye Undie, Akomaye Jeremiah Ikwen, Michelle Uke Eraye",
-      "abstract": "",
-      "language": "en",
-      "license": "",
-      "originalUrl": "http://arxiv.org/abs/2612.27497v1",
-      "oaUrl": "http://arxiv.org/abs/2612.27497v1",
-      "isOA": true,
-      "preprint": true,
-      "retracted": false,
-      "retractionNotice": false,
-      "type": "preprint",
-      "sources": [
-        "arXiv"
-      ],
-      "trialIds": [],
-      "peerReviewed": false,
-      "categories": [
-        "medicine",
-        "medicalRobotics",
-        "medicalAI"
-      ],
-      "id": "provider:http://arxiv.org/abs/2612.27497",
-      "abstractAvailable": false,
-      "category": "medicine",
-      "verifiedTrials": []
     }
   ],
   "statuses": {
@@ -385004,7 +384875,7 @@
     },
     "Crossref": {
       "state": "partial",
-      "count": 9533,
+      "count": 9534,
       "notes": ""
     },
     "Unpaywall": {
