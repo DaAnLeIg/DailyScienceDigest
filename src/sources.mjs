@@ -1,6 +1,15 @@
 import {interval, inWindow, normalize, deduplicate, eligible, doiURL, publicationDate, abstractFromIndex, reusableLicense, urlSafe} from './digest-core.mjs';
 const QUERY = '(medicine OR medical OR clinical OR healthcare OR nursing OR pharmacology OR physiotherapy OR rehabilitation OR biology OR genetics OR genomics OR biotechnology OR bioinformatics OR "gene editing" OR "complementary medicine" OR acupuncture OR "traditional medicine" OR "medical robotics" OR "medical artificial intelligence")';
-const TOPIC_QUERIES=['medicine','nursing','healthcare','pharmacology','physiotherapy','biology','genetics','biotechnology','bioinformatics','complementary medicine','medical robotics','medical artificial intelligence'];
+const MEDICAL_QUERIES=['medicine','nursing','healthcare','pharmacology','physiotherapy','biology','genetics','biotechnology','bioinformatics','complementary medicine','medical robotics','medical artificial intelligence'];
+// Separate queries avoid drowning small disciplines in general biomedical results.
+export const TOPIC_QUERIES=[...MEDICAL_QUERIES,
+  'mathematics','physics','chemistry','astronomy','computer science','engineering','materials science','earth sciences','statistics','artificial intelligence','robotics',
+  'history','philosophy','linguistics','literary studies','archaeology','sociology','psychology','education','economics','political science and law','anthropology',
+  'agronomy','crop science','animal husbandry','soil science','forestry','agricultural engineering','food science','plant protection','sustainable agriculture',
+  'physical oceanography','chemical oceanography','marine biology','marine geology','marine ecology','ocean climate','fisheries aquaculture','marine engineering','coastal science'
+];
+const DOAJ_TERMS=['medicine','health','biology','genetics','pharmacology','rehabilitation','nursing','biotechnology','mathematics','physics','chemistry','astronomy','computing','engineering','history','philosophy','linguistics','sociology','education','economics','agriculture','agronomy','forestry','oceanography','marine','fisheries'];
+
 const PUBMED_QUERY='(Medicine[MeSH Terms] OR Nursing[MeSH Terms] OR Biological Science Disciplines[MeSH Terms] OR Pharmacology[MeSH Terms] OR Physical Therapy Modalities[MeSH Terms] OR Genetic Engineering[MeSH Terms] OR Complementary Therapies[MeSH Terms] OR medicine[Title/Abstract] OR medical[Title/Abstract] OR nursing[Title/Abstract] OR clinical[Title/Abstract] OR biology[Title/Abstract] OR genetics[Title/Abstract] OR genomics[Title/Abstract] OR healthcare[Title/Abstract] OR pharmacology[Title/Abstract] OR rehabilitation[Title/Abstract] OR physiotherapy[Title/Abstract] OR biotechnology[Title/Abstract] OR bioinformatics[Title/Abstract] OR acupuncture[Title/Abstract] OR "complementary medicine"[Title/Abstract])';
 const params=(base,args)=>base+'?'+new URLSearchParams(Object.entries(args).filter(([,v])=>v!==''&&v!==null&&v!==undefined));
 const arr=x=>Array.isArray(x)?x:[];
@@ -52,11 +61,11 @@ export async function pubMed(ctx){
   return result(items,partial,'PubMed IDs enriched through Europe PMC; coverage depends on indexing');
 }
 export async function openAlex(ctx){
-  const {from,to}=ctx.range;let items=[],partial=false;
+  const {from,to}=ctx.range;let items=[],partial=false,failures=0;
   for(const query of TOPIC_QUERIES){
     let cursor='*';
     for(let i=0;i<Math.max(1,Math.ceil(maxPages(ctx)/3));i++){
-      const d=await fetchJSON(params('https://api.openalex.org/works',{search:query,filter:'from_publication_date:'+from+',to_publication_date:'+to+',is_oa:true',sort:'publication_date:desc',per_page:200,cursor,api_key:ctx.openAlexKey}),ctx);
+      let d;try{d=await fetchJSON(params('https://api.openalex.org/works',{search:query,filter:'from_publication_date:'+from+',to_publication_date:'+to+',is_oa:true',sort:'publication_date:desc',per_page:200,cursor,api_key:ctx.openAlexKey}),ctx)}catch(e){failures++;partial=true;if(!items.length||failures>=3){if(!items.length)throw e;return result(items,true,'Stopped after source errors: '+e.message)}break}
       const rows=arr(d.results);items.push(...rows.map(w=>{
         const location=w.best_oa_location||{},type=w.type||'',doi=w.doi,pmid=w.ids?.pmid?.split('/').filter(Boolean).pop(),pmcid=w.ids?.pmcid?.split('/').filter(Boolean).pop();
         return {provider:'OpenAlex',providerId:w.id,title:w.title||w.display_name,doi,pmid,pmcid,source:w.primary_location?.source?.display_name||location.source?.display_name,authors:arr(w.authorships).map(x=>x.author?.display_name).filter(Boolean).join(', '),abstract:abstractFromIndex(w.abstract_inverted_index),classificationText:arr(w.topics).map(t=>[t.display_name,t.subfield?.display_name,t.field?.display_name].filter(Boolean).join(' ')).join(' '),license:location.license,language:w.language,date:w.publication_date,isOA:w.open_access?.is_oa===true,oaUrl:location.landing_page_url||location.pdf_url||w.open_access?.oa_url,originalUrl:w.primary_location?.landing_page_url,preprint:type==='preprint',retracted:w.is_retracted===true,type};
@@ -66,11 +75,11 @@ export async function openAlex(ctx){
   }return result(items,partial);
 }
 export async function crossref(ctx){
-  const {from,to}=ctx.range;let items=[],partial=false;
+  const {from,to}=ctx.range;let items=[],partial=false,failures=0;
   for(const query of TOPIC_QUERIES){
     let cursor='*';
     for(let i=0;i<Math.max(1,Math.ceil(maxPages(ctx)/3));i++){
-      const d=await fetchJSON(params('https://api.crossref.org/works',{query,filter:'from-pub-date:'+from+',until-pub-date:'+to+',type:journal-article',rows:200,cursor,mailto:ctx.contactEmail}),ctx);
+      let d;try{d=await fetchJSON(params('https://api.crossref.org/works',{query,filter:'from-pub-date:'+from+',until-pub-date:'+to+',type:journal-article',rows:200,cursor,mailto:ctx.contactEmail}),ctx)}catch(e){failures++;partial=true;if(!items.length||failures>=3){if(!items.length)throw e;return result(items,true,'Stopped after source errors: '+e.message)}break}
       const rows=arr(d.message?.items);items.push(...rows.map(w=>{
         const dates=[w['published-online'],w['published-print'],w.published,w.issued].map(x=>publicationDate(x?.['date-parts']?.[0])).filter(Boolean).sort();
         const lic=arr(w.license).find(x=>/creativecommons\.org\/(?:licenses\/by|publicdomain\/zero)/i.test(x.URL||''));
@@ -82,11 +91,11 @@ export async function crossref(ctx){
   }return result(items,partial);
 }
 export async function doaj(ctx){
-  const {from,to}=ctx.range,years=[...new Set([from.slice(0,4),to.slice(0,4)])];let items=[],partial=false;
-  for(const year of years)for(const term of ['medicine','health','biology','genetics','pharmacology','rehabilitation','nursing','biotechnology']){
+  const {from,to}=ctx.range,years=[...new Set([from.slice(0,4),to.slice(0,4)])];let items=[],partial=false,failures=0;
+  for(const year of years)for(const term of DOAJ_TERMS){
     for(let page=1;page<=maxPages(ctx);page++){
       const q='bibjson.year:'+year+' AND (bibjson.title:'+term+' OR bibjson.abstract:'+term+' OR bibjson.subject.term:'+term+')';
-      const d=await fetchJSON(params('https://doaj.org/api/search/articles/'+encodeURIComponent(q),{page,pageSize:100,sort:'created_date:desc'}),ctx);
+      let d;try{d=await fetchJSON(params('https://doaj.org/api/search/articles/'+encodeURIComponent(q),{page,pageSize:100,sort:'created_date:desc'}),ctx)}catch(e){failures++;partial=true;if(!items.length||failures>=3){if(!items.length)throw e;return result(items,true,'Stopped after source errors: '+e.message)}break}
       const rows=arr(d.results);items.push(...rows.map(w=>{
         const b=w.bibjson||{},doi=arr(b.identifier).find(x=>x.type==='doi')?.id,link=arr(b.link).find(x=>x.type==='fulltext')?.url;
         // DOAJ commonly has only year/month. Such candidates may enrich a dated DOI record, never become current articles on their own.
@@ -109,23 +118,33 @@ export async function rxiv(server,ctx){
 export async function arxiv(ctx){
   let items=[],start=0,partial=false;
   const dt=d=>d.replaceAll('-','');
-  const term='(cat:q-bio.* OR ((cat:cs.AI OR cat:cs.LG OR cat:cs.RO OR cat:cs.CV OR cat:eess.IV) AND (abs:medical OR abs:clinical OR abs:biomedical OR abs:genetics OR abs:rehabilitation OR abs:healthcare))) AND submittedDate:['+dt(ctx.range.from)+'0000 TO '+dt(ctx.range.to)+'2359]';
+  const groups=[
+    '(cat:q-bio.* OR ((cat:cs.AI OR cat:cs.LG OR cat:cs.RO OR cat:cs.CV OR cat:eess.IV) AND (abs:medical OR abs:clinical OR abs:biomedical OR abs:genetics OR abs:rehabilitation OR abs:healthcare)))',
+    '(cat:math.* OR cat:stat.* OR cat:math-ph)',
+    '(cat:physics.* OR cat:astro-ph.* OR cat:cond-mat.* OR cat:quant-ph OR cat:hep-th OR cat:hep-ph OR cat:gr-qc)',
+    '(cat:cs.* OR cat:eess.* OR cat:econ.* OR cat:q-fin.*)'
+  ];
+  const categoryText=code=>{const prefix=code.split('.')[0];return ({'q-bio':'biology',math:'mathematics',stat:'statistics','math-ph':'mathematical physics',physics:'physics','astro-ph':'astronomy astrophysics','cond-mat':'condensed matter physics','quant-ph':'quantum physics','hep-th':'physics','hep-ph':'physics','gr-qc':'physics',cs:'computer science',eess:'engineering',econ:'economics','q-fin':'finance economics'})[prefix]||code};
+
   const xmlText=(str,tag)=>str.match(new RegExp('<'+tag+'(?:\\s[^>]*|)>('+String.raw`[\s\S]*?`+')</'+tag+'>','i'))?.[1]||'';
   const unescape=v=>String(v||'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'");
+  for(const group of groups){start=0;
+  const term=group+' AND submittedDate:['+dt(ctx.range.from)+'0000 TO '+dt(ctx.range.to)+'2359]';
   for(let i=0;i<Math.min(10,maxPages(ctx));i++){
     const url=params('https://export.arxiv.org/api/query',{search_query:term,start,max_results:100,sortBy:'submittedDate',sortOrder:'descending'});
     const r=await (ctx.fetch||globalThis.fetch)(url,{signal:timeout(25000)});
-    if(!r.ok)throw Error('HTTP '+r.status);
+    if(!r.ok){if(items.length)return result(items,true,'arXiv HTTP '+r.status);throw Error('HTTP '+r.status)}
     const xml=await r.text(),total=Number(xmlText(xml,'opensearch:totalResults')||0);
     const rows=[...xml.matchAll(/<entry(?:\s[^>]*)?>([\s\S]*?)<\/entry>/g)].map(m=>m[1]);
     for(const row of rows){const address=unescape(xmlText(row,'id')),date=xmlText(row,'published'),title=unescape(xmlText(row,'title'));if(!/^https?:\/\/arxiv\.org\/abs\//i.test(address))continue;
       const auth=[...row.matchAll(/<author>([\s\S]*?)<\/author>/g)].map(m=>unescape(xmlText(m[1],'name'))).join(', ');
-      items.push({provider:'arXiv',providerId:address.replace(/v\d+$/,''),title,authors:auth,source:'arXiv',abstract:unescape(xmlText(row,'summary')),date,language:'en',isOA:true,oaUrl:address,originalUrl:address,preprint:true,type:'preprint',classificationText:[...row.matchAll(/<category[^>]*term="([^"]+)"/g)].map(m=>m[1]).join(' ').replace(/q-bio\./g,'biology ')})
+      items.push({provider:'arXiv',providerId:address.replace(/v\d+$/,''),title,authors:auth,source:'arXiv',abstract:unescape(xmlText(row,'summary')),date,language:'en',isOA:true,oaUrl:address,originalUrl:address,preprint:true,type:'preprint',classificationText:[...row.matchAll(/<category[^>]*term="([^"]+)"/g)].map(m=>categoryText(m[1])+' '+(m[1]==='cs.AI'||m[1]==='cs.LG'?'artificial intelligence':m[1]==='cs.RO'?'robotics':'')).join(' ')})
     }
     start+=rows.length;if(!rows.length||total&&start>=total)break;if(i===Math.min(10,maxPages(ctx))-1)partial=true;
     if(!ctx.noDelay)await delay(3100);
   }
-  return result(items,partial,'Related life-science and medical AI/robotics preprints; abstracts only for compatible licences.');
+  }
+  return result(items,partial,'Life science, mathematics, physics, computing, engineering and economics preprints; abstracts only for compatible licences.');
 }
 export async function enrichUnpaywall(items,ctx){
   if(!ctx.contactEmail)return {items,partial:true,notes:'Requires UNPAYWALL_EMAIL or CONTACT_EMAIL'};

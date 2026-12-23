@@ -12,17 +12,79 @@ export const CATEGORIES = {
   geneEngineering: /\b(genetic engineering|gene edit\w*|genome edit\w*|gene therap\w*|crispr|synthetic biology|recombinant dna|transgenic\w*|genetically engineered|gene transfer)\b|генн[а-я]+ инженер|редактировани[ея] ген|הנדסה גנטית|基因工程|基因编辑/iu,
   alternative: /\b(complementary (?:medicine|therap\w*|health)|alternative medicine|integrative medicine|traditional (?:chinese )?medicine|acupuncture|ayurved\w*|homeopath\w*|naturopat\w*|herbal medicine|phytotherap\w*|mind.body therap\w*)\b|альтернативн[а-я]+ медицин|комплементарн|иглоукалыв|רפואה משלימה|中医|针灸/iu,
   biotechnology: /\b(biotech\w*|bioprocess\w*|biomanufactur\w*|biomaterial\w*|tissue engineering|organoid\w*|biomedical engineering|biosensor\w*|bioprint\w*)\b|биотехнолог|ביוטכנולוג|生物技术/iu,
-  medicalRobotics: /\b(robot\w*|robotics|exoskeleton\w*|autonom\w*)\b/iu,
+  medicalRobotics: /\b(robot\w*|robotics|exoskeleton\w*|autonomous (?:robot\w*|vehicle\w*|system\w*))\b/iu,
   medicalAI: /\b(artificial intelligence|machine learning|deep learning|large language model\w*|neural network\w*|computer vision|ai)\b|искусственн[а-я]+ интеллект|人工智能|למידת מכונה/iu,
   bioinformatics: /\b(bioinformatic\w*|computational biology|systems biology|genome informatic\w*|clinical informatic\w*|sequence alignment|biological data)\b|биоинформат|ביואינפורמט|生物信息/iu
 };
+const MEDICAL_IDS = Object.keys(CATEGORIES);
+const MORE_CATEGORIES = {
+  mathematics: /\b(mathematics|mathematical|algebra|geometry|topology|number theory|differential equations|calculus|combinatorics|mathematical analysis)\b|математ|数学|מתמטיק/iu,
+  physics: /\b(physics|physical sciences|quantum|mechanics|thermodynamics|particle physics|optics|photonics|condensed matter|electromagnetism|superconduct\w*)\b|физик|物理学|פיזיק/iu,
+  chemistry: /\b(chemistry|chemical sciences|chemical engineering|cataly\w*|electrochem\w*|organic synthesis|inorganic compounds)\b|хими[яич]|化学|כימיה/iu,
+  astronomy: /\b(astronomy|astrophys\w*|cosmolog\w*|galax\w*|astronomical|exoplanet\w*|stellar|space science|orbital mechanics|planetary science)\b|астроном|астрофиз|天文学|אסטרונומ/iu,
+  computerScience: /\b(computer science|computing|algorithms|software engineering|computer networks|cybersecurity|databases|programming|information systems|computational complexity)\b|информатик|计算机科学|מדעי המחשב/iu,
+  engineering: /\b(engineering|mechanical design|electronics|electrical systems|civil engineering|energy systems|renewable energy|solar power|manufacturing|control systems|structural engineering)\b|инженер|工程|הנדס/iu,
+  materialsScience: /\b(materials science|nanomaterial\w*|nanotechnolog\w*|alloys|polymers|composites|semiconductors|metallurgy)\b|материаловед|材料科学|מדע החומרים/iu,
+  earthScience: /\b(earth science\w*|geolog\w*|geophys\w*|geochem\w*|seismolog\w*|mineralog\w*|meteorolog\w*|atmospheric science\w*)\b|геолог|геофиз|地球科学|גאולוג/iu,
+  statistics: /\b(statistics|statistical methods|probability theory|bayesian inference|statistical modeling|stochastic processes)\b|статистик|统计学|סטטיסטיק/iu,
+  artificialIntelligence: CATEGORIES.medicalAI,
+  robotics: CATEGORIES.medicalRobotics,
+  history: /\b(history|historical study|historiography|historical research|historical documents|ancient history)\b|историограф|историческ|历史学|היסטורי/iu,
+  philosophy: /\b(philosoph\w*|epistemolog\w*|metaphysic\w*|ethics|moral theory|logic and reasoning)\b|философ|哲学|פילוסופ/iu,
+  linguistics: /\b(linguistic\w*|language acquisition|phonolog\w*|syntax|semantics|sociolinguistic\w*|translation studies)\b|лингвист|языкозн|语言学|בלשנות/iu,
+  literatureArts: /\b(literary|literature studies|literary criticism|art history|fine arts|musicolog\w*|film studies|visual culture|performing arts)\b|литературовед|искусствовед|文学研究|תולדות האמנות/iu,
+  archaeology: /\b(archaeolog\w*|archeolog\w*|palaeoanthropolog\w*|cultural heritage|archaeometry)\b|археолог|考古学|ארכאולוג/iu,
+  sociology: /\b(sociolog\w*|social sciences|social inequality|social movements|social policy|demograph\w*|social stratification)\b|социолог|社会学|סוציולוג/iu,
+  psychology: /\b(psycholog\w*|cognitive science|behavioral science|behavioural science|developmental psychology|social cognition)\b|психолог|心理学|פסיכולוג/iu,
+  education: /\b(education|educational research|pedagog\w*|curriculum|teaching methods|learning outcomes|teacher training)\b|педагог|образовани|教育学|חינוך/iu,
+  economics: /\b(economics|econometric\w*|economic growth|finance|financial markets|macroeconom\w*|microeconom\w*)\b|экономик|эконометр|经济学|כלכלה/iu,
+  politicsLaw: /\b(political science|politics|public administration|international relations|law|jurisprudence|legal studies|governance|public policy)\b|политолог|правовед|政治学|法学|מדע המדינה|משפטים/iu,
+  anthropology: /\b(anthropolog\w*|ethnograph\w*|cultural studies|ethnolog\w*)\b|антрополог|этнограф|人类学|אנתרופולוג/iu,
+  agronomy: /\b(agricultur\w*|agronom\w*|crop production|farming|agroecolog\w*|horticultur\w*)\b|агроном|сельск[а-я]+ хозяйств|农业|חקלאות/iu,
+  cropScience: /\b(crop\w*|plant science|plant breeding|seed germination|plant physiology|plant genetics|cultivar\w*|horticulture)\b|растениевод|育种|גידולי שדה/iu,
+  animalHusbandry: /\b(livestock|animal husbandry|animal science|animal breeding|poultry|cattle|dairy cattle|veterinary science|animal nutrition)\b|животновод|畜牧|משק חי/iu,
+  soilScience: /\b(soil\w*|pedology|soil science|fertili[sz]er\w*|soil fertility|soil carbon|agricultural water|irrigation)\b|почвовед|почвен|土壤|קרקע/iu,
+  forestry: /\b(forestry|forest science|silviculture|forest management|agroforestry|forest ecology)\b|лесовод|лесн[а-я]+ хозяйств|林业|יערנות/iu,
+  agriculturalEngineering: /\b(agricultural engineering|precision agriculture|smart farming|agricultural robot\w*|farm machinery|agricultural automation|agricultural remote sensing)\b|точн[а-я]+ земледел|农业工程|חקלאות מדייקת/iu,
+  foodScience: /\b(food science|food technolog\w*|food processing|food safety|food chemistry|food preservation|food microbiology)\b|пищев[а-я]+ технолог|食品科学|מדעי המזון/iu,
+  plantProtection: /\b(plant pathology|plant disease\w*|crop protection|pest management|plant protection|phytopatholog\w*|integrated pest management)\b|защит[а-я]+ растений|植物保护|הגנת הצומח/iu,
+  sustainableAgriculture: /\b(sustainable agriculture|agricultural economics|agroecosystem\w*|food security|agricultural sustainability|regenerative agriculture|organic farming)\b|устойчив[а-я]+ земледел|粮食安全|חקלאות בת קיימא/iu,
+  physicalOceanography: /\b(oceanograph\w*|ocean current\w*|ocean circulation|ocean dynamics|sea level|ocean wave\w*|marine hydrodynamics|ocean mixing|ocean temperature)\b|океанограф|океанолог|海洋学|אוקיינוגרפ/iu,
+  chemicalOceanography: /\b(chemical oceanography|marine chemistry|ocean acidification|ocean biogeochemistry|seawater chemistry|marine biogeochemistry|ocean carbon)\b|хими[яич][а-я]* океан|海洋化学|כימיה ימית/iu,
+  marineBiology: /\b(marine biolog\w*|marine organism\w*|marine microbiolog\w*|marine biodiversity|marine species|plankton|phytoplankton|zooplankton|coral\w*|marine mammals)\b|морск[а-я]+ биолог|海洋生物|ביולוגיה ימית/iu,
+  marineGeology: /\b(marine geology|marine geophysics|seafloor|sea floor|ocean floor|marine sediment\w*|hydrothermal vent\w*|submarine volcan\w*)\b|морск[а-я]+ геолог|海洋地质|גאולוגיה ימית/iu,
+  marineEcology: /\b(marine ecolog\w*|marine ecosystem\w*|ocean pollution|marine pollution|marine conservation|marine plastic\w*|seagrass|ocean biodiversity)\b|морск[а-я]+ эколог|海洋生态|אקולוגיה ימית/iu,
+  oceanClimate: /\b(ocean climate|ocean.atmosphere|marine heatwave\w*|ocean warming|ocean heat|el ni[nñ]o|la ni[nñ]a|ocean climate change)\b|океан[а-я]* климат|海洋气候|אקלים האוקיינוס/iu,
+  fisheries: /\b(fisheries|aquaculture|fishery|fisheries science|fish stock\w*|marine fish|fish population\w*|fish farming)\b|рыболов|аквакультур|渔业|水产养殖|דיג|חקלאות ימית/iu,
+  marineEngineering: /\b(marine engineering|ocean engineering|underwater robotics|autonomous underwater vehicle\w*|ocean observing|ocean sensors|ocean technology|offshore engineering)\b|морск[а-я]+ инженер|海洋工程|הנדסה ימית/iu,
+  coastalScience: /\b(coastal science|coastal engineering|coastal erosion|coastal ecosystem\w*|coastal oceanography|estuaries|estuarine|coastal management|tidal dynamics)\b|прибрежн[а-я]+ зон|海岸科学|מדעי החוף/iu
+};
+Object.assign(CATEGORIES,MORE_CATEGORIES);
+export const SECTIONS = Object.freeze({
+  medicine: MEDICAL_IDS,
+  exact: ['mathematics','physics','chemistry','astronomy','computerScience','engineering','materialsScience','earthScience','statistics','artificialIntelligence','robotics'],
+  humanities: ['history','philosophy','linguistics','literatureArts','archaeology','sociology','psychology','education','economics','politicsLaw','anthropology'],
+  agriculture: ['agronomy','cropScience','animalHusbandry','soilScience','forestry','agriculturalEngineering','foodScience','plantProtection','sustainableAgriculture'],
+  oceanology: ['physicalOceanography','chemicalOceanography','marineBiology','marineGeology','marineEcology','oceanClimate','fisheries','marineEngineering','coastalScience']
+});
+export const SECTION_IDS = Object.keys(SECTIONS);
 export const CATEGORY_IDS = Object.keys(CATEGORIES);
+export function sanitizeSection(v){return SECTION_IDS.includes(v)?v:'medicine'}
+export function sanitizeSubcategories(section,values){
+  if(!Array.isArray(values)||values.includes('all'))return ['all'];
+  const picked=[...new Set(values.filter(x=>SECTIONS[sanitizeSection(section)].includes(x)))];
+  return picked.length?picked:['all'];
+}
+export function sectionMatches(a,section,values=['all']){
+  const ids=SECTIONS[sanitizeSection(section)],selected=sanitizeSubcategories(section,values);
+  return Array.isArray(a?.categories)&&a.categories.some(x=>ids.includes(x)&&(selected.includes('all')||selected.includes(x)));
+}
 const inter = ['medicalRobotics','medicalAI'];
 export function classify(a) {
   const txt = [a.title,a.abstract,a.classificationText,a.source].filter(Boolean).join(' ');
   const matches = CATEGORY_IDS.filter(k=>!inter.includes(k) && CATEGORIES[k].test(txt));
   // AI and general-purpose robotics alone are not biomedical subjects.
-  if (matches.length) for (const k of inter) if(CATEGORIES[k].test(txt)) matches.push(k);
+  if (matches.some(k=>MEDICAL_IDS.includes(k))) for (const k of inter) if(CATEGORIES[k].test(txt)) matches.push(k);
   return matches;
 }
 export function plain(v) {

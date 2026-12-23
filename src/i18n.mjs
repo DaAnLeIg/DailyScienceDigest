@@ -1050,4 +1050,60 @@ for(const lang of Object.keys(translations)){
   ids.forEach((id,i)=>translations[lang][id]=categoryLabels[lang]?.[i]||categoryLabels.en[i]);
   keys.forEach((key,i)=>translations[lang][key]=additions[lang]?.[i]||additions.en[i]);
 }
+// Section navigation and subcategory names (same language order as LANGUAGES).
+const sectionLanguages=['en','zh','es','fr','pt','de','he','ru','ja','ko','it','tr','ar'];
+const sectionTexts={
+sectionMedicine:'Medicine|医学|Medicina|Médecine|Medicina|Medizin|רפואה|Медицина|医学|의학|Medicina|Tıp|الطب',
+sectionExact:'Exact sciences|精确科学|Ciencias exactas|Sciences exactes|Ciências exatas|Exakte Wissenschaften|מדעים מדויקים|Точные науки|精密科学|정밀과학|Scienze esatte|Kesin bilimler|العلوم الدقيقة',
+sectionHumanities:'Humanities|人文社会科学|Humanidades|Sciences humaines|Humanidades|Geisteswissenschaften|מדעי הרוח והחברה|Гуманитарные науки|人文・社会科学|인문사회과학|Scienze umane|Beşeri bilimler|العلوم الإنسانية',
+sectionAgriculture:'Agriculture|农业|Agricultura|Agriculture|Agricultura|Landwirtschaft|חקלאות|Сельское хозяйство|農学|농업|Agricoltura|Tarım|الزراعة',
+sectionOceanology:'Oceanology|海洋学|Oceanología|Océanologie|Oceanologia|Ozeanologie|מדעי הים|Океанология|海洋学|해양학|Oceanologia|Okyanus bilimi|علوم المحيطات',
+subcategories:'Subcategories|子类别|Subcategorías|Sous-catégories|Subcategorias|Unterkategorien|תתי קטגוריות|Подкатегории|サブカテゴリー|하위 분류|Sottocategorie|Alt kategoriler|الفئات الفرعية',
+allBookmarks:'All bookmarks|全部书签|Todos los marcadores|Tous les favoris|Todos os favoritos|Alle Lesezeichen|כל הסימניות|Все закладки|すべてのブックマーク|모든 북마크|Tutti i preferiti|Tüm yer işaretleri|كل الإشارات المرجعية',
+siteSubtitle:'Scientific research from the past 7 days|最近7天的科学研究|Investigaciones de los últimos 7 días|Recherches des 7 derniers jours|Pesquisas dos últimos 7 dias|Forschung der letzten 7 Tage|מחקרים מדעיים משבעת הימים האחרונים|Научные исследования за последние 7 дней|過去7日間の科学研究|최근 7일간의 과학 연구|Ricerche degli ultimi 7 giorni|Son 7 günün bilimsel araştırmaları|الأبحاث العلمية في الأيام السبعة الماضية',
+mathematics:'Mathematics|数学|Matemáticas|Mathématiques|Matemática|Mathematik|מתמטיקה|Математика|数学|수학|Matematica|Matematik|الرياضيات',
+physics:'Physics|物理学|Física|Physique|Física|Physik|פיזיקה|Физика|物理学|물리학|Fisica|Fizik|الفيزياء',
+chemistry:'Chemistry|化学|Química|Chimie|Química|Chemie|כימיה|Химия|化学|화학|Chimica|Kimya|الكيمياء',
+astronomy:'Astronomy and astrophysics|天文学与天体物理|Astronomía y astrofísica|Astronomie et astrophysique|Astronomia e astrofísica|Astronomie und Astrophysik|אסטרונומיה ואסטרופיזיקה|Астрономия и астрофизика|天文学・天体物理学|천문학 및 천체물리학|Astronomia e astrofisica|Astronomi ve astrofizik|الفلك والفيزياء الفلكية',
+computerScience:'Computer science|计算机科学|Informática|Informatique|Ciência da computação|Informatik|מדעי המחשב|Информатика|情報科学|컴퓨터 과학|Informatica|Bilgisayar bilimi|علوم الحاسوب',
+engineering:'Engineering|工程学|Ingeniería|Ingénierie|Engenharia|Ingenieurwissenschaften|הנדסה|Инженерные науки|工学|공학|Ingegneria|Mühendislik|الهندسة',
+materialsScience:'Materials science|材料科学|Ciencia de materiales|Science des matériaux|Ciência dos materiais|Werkstoffwissenschaft|מדע החומרים|Материаловедение|材料科学|재료과학|Scienza dei materiali|Malzeme bilimi|علم المواد',
+earthScience:'Earth sciences|地球科学|Ciencias de la Tierra|Sciences de la Terre|Ciências da Terra|Geowissenschaften|מדעי כדור הארץ|Науки о Земле|地球科学|지구과학|Scienze della Terra|Yer bilimleri|علوم الأرض',
+statistics:'Statistics|统计学|Estadística|Statistiques|Estatística|Statistik|סטטיסטיקה|Статистика|統計学|통계학|Statistica|İstatistik|الإحصاء',
+artificialIntelligence:'Artificial intelligence|人工智能|Inteligencia artificial|Intelligence artificielle|Inteligência artificial|Künstliche Intelligenz|בינה מלאכותית|Искусственный интеллект|人工知能|인공지능|Intelligenza artificiale|Yapay zekâ|الذكاء الاصطناعي',
+robotics:'Robotics|机器人学|Robótica|Robotique|Robótica|Robotik|רובוטיקה|Робототехника|ロボット工学|로봇공학|Robotica|Robotik|الروبوتات',
+history:'History|历史学|Historia|Histoire|História|Geschichte|היסטוריה|История|歴史学|역사학|Storia|Tarih|التاريخ',
+philosophy:'Philosophy and ethics|哲学与伦理学|Filosofía y ética|Philosophie et éthique|Filosofia e ética|Philosophie und Ethik|פילוסופיה ואתיקה|Философия и этика|哲学・倫理学|철학 및 윤리학|Filosofia ed etica|Felsefe ve etik|الفلسفة والأخلاق',
+linguistics:'Linguistics|语言学|Lingüística|Linguistique|Linguística|Linguistik|בלשנות|Лингвистика|言語学|언어학|Linguistica|Dilbilim|اللسانيات',
+literatureArts:'Literature and arts|文学与艺术|Literatura y artes|Littérature et arts|Literatura e artes|Literatur und Kunst|ספרות ואמנות|Литературоведение и искусствоведение|文学・芸術|문학 및 예술|Letteratura e arti|Edebiyat ve sanat|الأدب والفنون',
+archaeology:'Archaeology|考古学|Arqueología|Archéologie|Arqueologia|Archäologie|ארכאולוגיה|Археология|考古学|고고학|Archeologia|Arkeoloji|علم الآثار',
+sociology:'Sociology and demography|社会学与人口学|Sociología y demografía|Sociologie et démographie|Sociologia e demografia|Soziologie und Demografie|סוציולוגיה ודמוגרפיה|Социология и демография|社会学・人口学|사회학 및 인구학|Sociologia e demografia|Sosyoloji ve demografi|علم الاجتماع والديموغرافيا',
+psychology:'Psychology|心理学|Psicología|Psychologie|Psicologia|Psychologie|פסיכולוגיה|Психология|心理学|심리학|Psicologia|Psikoloji|علم النفس',
+education:'Education and pedagogy|教育学|Educación y pedagogía|Éducation et pédagogie|Educação e pedagogia|Bildung und Pädagogik|חינוך ופדגוגיה|Педагогика и образование|教育学|교육학|Educazione e pedagogia|Eğitim ve pedagoji|التربية والتعليم',
+economics:'Economics|经济学|Economía|Économie|Economia|Wirtschaftswissenschaft|כלכלה|Экономика|経済学|경제학|Economia|Ekonomi|الاقتصاد',
+politicsLaw:'Politics and law|政治学与法学|Política y derecho|Politique et droit|Política e direito|Politik und Recht|מדע המדינה ומשפטים|Политология и право|政治学・法学|정치학 및 법학|Politica e diritto|Siyaset ve hukuk|السياسة والقانون',
+anthropology:'Anthropology and cultural studies|人类学与文化研究|Antropología y estudios culturales|Anthropologie et études culturelles|Antropologia e estudos culturais|Anthropologie und Kulturwissenschaft|אנתרופולוגיה ולימודי תרבות|Антропология и культурология|人類学・文化研究|인류학 및 문화 연구|Antropologia e studi culturali|Antropoloji ve kültür çalışmaları|الأنثروبولوجيا والدراسات الثقافية',
+agronomy:'Agronomy|农学|Agronomía|Agronomie|Agronomia|Agronomie|אגרונומיה|Агрономия|農学|농학|Agronomia|Agronomi|علم الزراعة',
+cropScience:'Crop science and breeding|作物科学与育种|Cultivos y mejoramiento|Cultures et sélection|Cultivos e melhoramento|Pflanzenbau und Züchtung|גידולי שדה וטיפוח|Растениеводство и селекция|作物学・育種|작물학 및 육종|Colture e miglioramento genetico|Bitki yetiştiriciliği ve ıslah|علم المحاصيل والتربية',
+animalHusbandry:'Animal husbandry|畜牧学|Ganadería|Élevage|Pecuária|Tierhaltung|משק חי|Животноводство|畜産学|축산학|Zootecnia|Hayvancılık|تربية الحيوان',
+soilScience:'Soil science and irrigation|土壤学与灌溉|Suelos y riego|Sols et irrigation|Solos e irrigação|Bodenkunde und Bewässerung|קרקע והשקיה|Почвоведение и орошение|土壌学・灌漑|토양학 및 관개|Suolo e irrigazione|Toprak bilimi ve sulama|علم التربة والري',
+forestry:'Forestry|林学|Ciencias forestales|Foresterie|Ciências florestais|Forstwirtschaft|יערנות|Лесное хозяйство|林学|임업|Scienze forestali|Ormancılık|علوم الغابات',
+agriculturalEngineering:'Agricultural engineering|农业工程|Ingeniería agrícola|Génie agricole|Engenharia agrícola|Agrartechnik|הנדסה חקלאית|Агроинженерия|農業工学|농업공학|Ingegneria agraria|Tarım mühendisliği|الهندسة الزراعية',
+foodScience:'Food science and technology|食品科学与技术|Ciencia y tecnología de alimentos|Science et technologie alimentaires|Ciência e tecnologia de alimentos|Lebensmittelwissenschaft und -technik|מדעי המזון וטכנולוגיה|Пищевые технологии|食品科学・技術|식품과학 및 기술|Scienza e tecnologia alimentare|Gıda bilimi ve teknolojisi|علوم وتكنولوجيا الغذاء',
+plantProtection:'Plant protection|植物保护|Protección vegetal|Protection des plantes|Proteção vegetal|Pflanzenschutz|הגנת הצומח|Защита растений|植物防疫|식물 보호|Protezione delle piante|Bitki koruma|وقاية النبات',
+sustainableAgriculture:'Sustainable agriculture and food security|可持续农业与粮食安全|Agricultura sostenible y seguridad alimentaria|Agriculture durable et sécurité alimentaire|Agricultura sustentável e segurança alimentar|Nachhaltige Landwirtschaft und Ernährungssicherheit|חקלאות בת קיימא וביטחון תזונתי|Устойчивое сельское хозяйство и продовольственная безопасность|持続可能な農業・食料安全保障|지속가능 농업 및 식량 안보|Agricoltura sostenibile e sicurezza alimentare|Sürdürülebilir tarım ve gıda güvenliği|الزراعة المستدامة والأمن الغذائي',
+physicalOceanography:'Physical oceanography|物理海洋学|Oceanografía física|Océanographie physique|Oceanografia física|Physikalische Ozeanografie|אוקיינוגרפיה פיזיקלית|Физическая океанография|物理海洋学|물리해양학|Oceanografia fisica|Fiziksel oşinografi|علم المحيطات الفيزيائي',
+chemicalOceanography:'Chemical oceanography|化学海洋学|Oceanografía química|Océanographie chimique|Oceanografia química|Chemische Ozeanografie|אוקיינוגרפיה כימית|Химическая океанография|化学海洋学|화학해양학|Oceanografia chimica|Kimyasal oşinografi|علم المحيطات الكيميائي',
+marineBiology:'Marine biology|海洋生物学|Biología marina|Biologie marine|Biologia marinha|Meeresbiologie|ביולוגיה ימית|Морская биология|海洋生物学|해양생물학|Biologia marina|Deniz biyolojisi|علم الأحياء البحرية',
+marineGeology:'Marine geology|海洋地质学|Geología marina|Géologie marine|Geologia marinha|Meeresgeologie|גאולוגיה ימית|Морская геология|海洋地質学|해양지질학|Geologia marina|Deniz jeolojisi|الجيولوجيا البحرية',
+marineEcology:'Marine ecology and conservation|海洋生态与保护|Ecología y conservación marina|Écologie et conservation marines|Ecologia e conservação marinha|Meeresökologie und Meeresschutz|אקולוגיה ושימור ימי|Морская экология и охрана океана|海洋生態・保全|해양생태 및 보전|Ecologia e conservazione marina|Deniz ekolojisi ve koruma|البيئة البحرية والمحافظة عليها',
+oceanClimate:'Ocean and climate|海洋与气候|Océano y clima|Océan et climat|Oceano e clima|Ozean und Klima|אוקיינוס ואקלים|Океан и климат|海洋・気候|해양 및 기후|Oceano e clima|Okyanus ve iklim|المحيطات والمناخ',
+fisheries:'Fisheries and aquaculture|渔业与水产养殖|Pesca y acuicultura|Pêche et aquaculture|Pesca e aquicultura|Fischerei und Aquakultur|דיג וחקלאות ימית|Рыболовство и аквакультура|水産・養殖|수산 및 양식|Pesca e acquacoltura|Balıkçılık ve su ürünleri yetiştiriciliği|مصايد الأسماك والاستزراع المائي',
+marineEngineering:'Marine technology|海洋技术|Tecnología marina|Technologies marines|Tecnologia marinha|Meerestechnik|טכנולוגיה ימית|Морские технологии|海洋技術|해양기술|Tecnologia marina|Deniz teknolojisi|التقنيات البحرية',
+coastalScience:'Coastal science|海岸科学|Ciencias costeras|Sciences côtières|Ciências costeiras|Küstenwissenschaften|מדעי החוף|Исследования прибрежных зон|沿岸科学|연안과학|Scienze costiere|Kıyı bilimleri|علوم السواحل'
+};
+for(const [key,row] of Object.entries(sectionTexts)){
+  const values=row.split('|');
+  sectionLanguages.forEach((lang,i)=>translations[lang][key]=values[i]||values[0]);
+}
 export function translateUI(lang,key){return translations[lang]?.[key]||translations.en[key]||key}
