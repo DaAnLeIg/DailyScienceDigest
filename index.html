@@ -6,12 +6,12 @@
     <title>Daily Science Digest</title>
     <link rel="stylesheet" href="./style.css">
 </head>
-<body>
+<body data-page="digest">
     <!-- Top bar -->
     <div class="top-bar">
         <div class="container">
             <span>Daily Science Digest App</span>
-            <span>•</span>
+            <span>•</span><nav class="digest-nav" aria-label="Navigation"><a id="navDigest" href="index.html">Digest</a><a id="navBookmarks" href="bookmarks.html">Bookmarks</a></nav>
         </div>
     </div>
 
@@ -24,7 +24,7 @@
                 </div>
                 <div class="header-right">
                     <div class="category-filter">
-                        <button class="btn" id="categoryBtn">
+                        <button class="btn" id="categoryBtn" aria-expanded="false">
                             <span id="categoriesText">Categories</span> (<span id="categoryCount">All</span>)
                             <svg class="icon" viewBox="0 0 20 20" fill="currentColor">
                                 <path d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 10.94l3.71-3.71a.75.75 0 1 1 1.06 1.06l-4.24 4.24a.75.75 0 0 1-1.06 0L5.21 8.29a.75.75 0 0 1 .02-1.08z"/>
@@ -32,12 +32,7 @@
                         </button>
                         <div class="category-dropdown" id="categoryDropdown">
                             <div class="category-content">
-<!----                               <div class="category-item">
-                                    <label>
-                                        <input type="checkbox" value="all" checked>
-                                        <span>All</span>
-                                    </label>Р
-                                </div>   -->
+
                                 <!-- Categories will be populated by JavaScript -->
                             </div>
                         </div>
@@ -59,7 +54,7 @@
                     </select>
                 </div>
             </div>
-            <p class="subtitle" id="siteSubtitle">Latest scientific discoveries from the past 48 hours</p>
+            <p class="subtitle" id="siteSubtitle">Latest scientific discoveries from the past 7 days</p>
             
             <!-- Search bar -->
             <div class="search-container">
@@ -76,7 +71,7 @@
                         </svg>
                     </button>
                 </div>
-                <div class="search-status" id="searchStatus"></div>
+                <div class="search-status" id="searchStatus" role="status"></div><div class="digest-tools"><button class="btn" id="refreshBtn">Refresh</button><button class="btn" id="enableTranslation">Enable translation</button><div id="bookmarkTools" hidden><button class="btn" id="exportBookmarks">Export bookmarks</button><button class="btn" id="importBookmarks">Import bookmarks</button><input type="file" id="bookmarkInput" accept="application/json,.json" hidden></div></div><div class="search-status" id="actionStatus" role="status"></div>
             </div>
         </div>
     </header>
@@ -101,6 +96,7 @@
                 <!-- Articles will be populated by JavaScript -->
             </div>
 
+            <button class="btn load-more" id="loadMore" hidden>Load more</button>
             <!-- No articles message -->
             <div class="no-articles" id="noArticles" style="display: none;">
                 <p>No articles found for the selected category.</p>
@@ -116,12 +112,12 @@
                 <a href="policy.html">Privacy Policy</a>
                 <a href="about.html">About</a>
             </div>
-            <p class="mission">Our mission is to democratize scientific knowledge and keep the world informed about the latest discoveries. We aggregate and present scientific articles from open access sources to promote science literacy and accessibility.</p>
+            <p class="mission" id="researchNotice">Research only; not medical advice.</p><p class="mission">Our mission is to democratize scientific knowledge and keep the world informed about the latest discoveries. We aggregate and present scientific articles from open access sources to promote science literacy and accessibility.</p>
             <p class="copyright">© 2025 Daily Science Digest. All rights reserved.</p>
         </div>
     </footer>
 
     <script src="./config.js"></script>
-    <script defer src="./script.js"></script>
+    <script type="module" src="./script.js"></script>
 </body>
 </html>
