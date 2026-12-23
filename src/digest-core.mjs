@@ -1,0 +1,117 @@
+// Shared deterministic normalization: browser, build job, Worker.
+export const WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
+export const LANGUAGES = ['en','zh','es','fr','pt','de','he','ru','ja','ko','it','tr','ar'];
+export const CATEGORIES = {
+  medicine: /\b(medicin\w*|medical|clinical|patient\w*|diagnos\w*|disease\w*|cancer|oncolog\w*|surg\w*|cardiolog\w*|neurolog\w*|psychiatr\w*|radiolog\w*|immunotherap\w*|infectious|infection\w*|diabet\w*|stroke|patholog\w*|pediatr\w*|obstetric\w*|therapeutic\w*|nephrolog\w*|pulmonar\w*|gastroenterolog\w*|ophthalm\w*|hematolog\w*|dermatolog\w*|anesthes\w*)\b|медицин|клиническ|пациент|онколог|болезн|רפוא|קליני|מטופל|医学|临床|疾病|医療|의학|طب(ية|ي)?/iu,
+  healthcare: /\b(health\s*care|public health|health services|health systems|health policy|epidemiolog\w*|health equit\w*|global health|health economics|health promotion|disease prevention|telemedicine|digital health|health informatics|hospital\w*)\b|здравоохран|эпидемиолог|בריאות הציבור|公共卫生|医疗卫生/iu,
+  nursing: /\b(nurs(?:e|es|ing)|nurse practitioner|midwi(?:fe|fery)|pressure (?:injur\w*|ulcer\w*)|wound care)\b|сестрин|медсестр|медбрат|סיעוד|护理|看護/iu,
+  pharmacology: /\b(pharmac\w*|drug (?:discovery|development|delivery|therapy|interaction\w*|resistance|safety|metabolism)|medication\w*|antibiotic\w*|antimicrobial\w*|antiviral\w*|pharmaco\w*|toxicolog\w*|medicinal chemistry|vaccin\w*)\b|фармаколог|лекарствен|фармакокин|תרופ|药理|药物/iu,
+  physiotherapy: /\b(physiotherap\w*|physical therap\w*|rehabilitat\w*|occupational therap\w*|exercise therap\w*|musculoskeletal pain|gait training|manual therapy|physical medicine|kinesiolog\w*)\b|физиотерап|реабилитац|פיזיותרפ|物理治疗|康复/iu,
+  biology: /\b(biolog\w*|biomedic\w*|life sciences|cell(s|ular)? (?:biology|signaling|signalling|culture|proliferation|differentiation)|molecular biology|immunolog\w*|microbiolog\w*|neuroscien\w*|physiolog\w*|biochem\w*|biophys\w*|protein\w*|enzyme\w*|microbiom\w*|bacteri\w*|virus\w*|fung\w*|botan\w*|zoolog\w*|ecology|biodiversity|evolutionary biology|metabolom\w*|proteom\w*|rna|dna)\b|биолог|биохим|иммунолог|микроби|белок|ביולוג|生物|细胞|蛋白质/iu,
+  genetics: /\b(genetic\w*|genom\w*|gene expression|genetic variation|transcriptom\w*|heredit\w*|epigenet\w*|chromosom\w*|allele\w*|mutation\w*|sequencing)\b|генетик|геном|наследствен|גנטיק|基因|遗传/iu,
+  geneEngineering: /\b(genetic engineering|gene edit\w*|genome edit\w*|gene therap\w*|crispr|synthetic biology|recombinant dna|transgenic\w*|genetically engineered|gene transfer)\b|генн[а-я]+ инженер|редактировани[ея] ген|הנדסה גנטית|基因工程|基因编辑/iu,
+  alternative: /\b(complementary (?:medicine|therap\w*|health)|alternative medicine|integrative medicine|traditional (?:chinese )?medicine|acupuncture|ayurved\w*|homeopath\w*|naturopat\w*|herbal medicine|phytotherap\w*|mind.body therap\w*)\b|альтернативн[а-я]+ медицин|комплементарн|иглоукалыв|רפואה משלימה|中医|针灸/iu,
+  biotechnology: /\b(biotech\w*|bioprocess\w*|biomanufactur\w*|biomaterial\w*|tissue engineering|organoid\w*|biomedical engineering|biosensor\w*|bioprint\w*)\b|биотехнолог|ביוטכנולוג|生物技术/iu,
+  medicalRobotics: /\b(robot\w*|robotics|exoskeleton\w*|autonom\w*)\b/iu,
+  medicalAI: /\b(artificial intelligence|machine learning|deep learning|large language model\w*|neural network\w*|computer vision|ai)\b|искусственн[а-я]+ интеллект|人工智能|למידת מכונה/iu,
+  bioinformatics: /\b(bioinformatic\w*|computational biology|systems biology|genome informatic\w*|clinical informatic\w*|sequence alignment|biological data)\b|биоинформат|ביואינפורמט|生物信息/iu
+};
+export const CATEGORY_IDS = Object.keys(CATEGORIES);
+const inter = ['medicalRobotics','medicalAI'];
+export function classify(a) {
+  const txt = [a.title,a.abstract,a.classificationText,a.source].filter(Boolean).join(' ');
+  const matches = CATEGORY_IDS.filter(k=>!inter.includes(k) && CATEGORIES[k].test(txt));
+  // AI and general-purpose robotics alone are not biomedical subjects.
+  if (matches.length) for (const k of inter) if(CATEGORIES[k].test(txt)) matches.push(k);
+  return matches;
+}
+export function plain(v) {
+  if(typeof v !== 'string')return '';
+  return v.replace(/<[^>]*>/g,' ').replace(/&(?:amp|lt|gt|quot|apos|nbsp);/g,m=>({'&amp;':'&','&lt;':'<','&gt;':'>','&quot;':'"','&apos;':"'",'&nbsp;':' '})[m]).replace(/\s+/g,' ').trim();
+}
+export function urlSafe(v) {
+  if(typeof v !== 'string')return '';
+  try {const u=new URL(v);return ['https:','http:'].includes(u.protocol)&&!u.username&&!u.password?u.href:''}catch{return ''}
+}
+export function doiNorm(v) {
+  const d=String(v||'').trim().replace(/^https?:\/\/(?:dx\.)?doi\.org\//i,'').replace(/^doi:\s*/i,'').toLowerCase();
+  return /^10\.\d{4,9}\/[^\s<>"]+$/i.test(d)?d:'';
+}
+export function doiURL(doi){doi=doiNorm(doi);return doi?'https://doi.org/'+doi.split('/').map(encodeURIComponent).join('/'):''}
+export function normalizedTitle(v){return plain(v).normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim()}
+export function publicationDate(v) {
+  if (Array.isArray(v)) {
+    if(v.length<3)return '';
+    v=v.map((x,i)=>String(x).padStart(i===0?4:2,'0')).join('-');
+  }
+  if(typeof v!=='string'||!/^\d{4}-\d{2}-\d{2}(?:T.*)?$/.test(v))return '';
+  const day=new Date(v.slice(0,10)+'T00:00:00Z');
+  if(!Number.isFinite(day.getTime())||day.toISOString().slice(0,10)!==v.slice(0,10))return '';
+  const d=new Date(v.length===10?v+'T00:00:00Z':v);
+  if(!Number.isFinite(d.getTime()))return '';
+  return v.length===10?v:d.toISOString();
+}
+export function inWindow(date,now=Date.now()) {
+  const v=publicationDate(date);
+  if(!v)return false;
+  const ts=Date.parse(v);
+  return ts>=now-WINDOW_MS && ts<=now;
+}
+export function interval(now=Date.now()){return {from:new Date(now-WINDOW_MS).toISOString().slice(0,10),to:new Date(now).toISOString().slice(0,10)}}
+export function abstractFromIndex(index){
+  if(!index||typeof index!=='object')return '';
+  const words=[];for(const [word,positions] of Object.entries(index)) for(const p of positions||[])if(Number.isInteger(p)&&p>=0&&p<30000)words[p]=word;
+  return words.filter(Boolean).join(' ');
+}
+export function reusableLicense(v){
+  const s=String(v||'').toLowerCase().replace(/_/g,'-').replace(/\s+/g,'-');
+  return /(?:creativecommons\.org\/(?:licenses\/by(?:-sa)?\/|publicdomain\/zero\/)|^cc-?by(?:-sa)?(?:-?\d(?:\.\d)?)?$|^cc0(?:-?1(?:\.0)?)?$)/.test(s)&&!/(?:-nd|\/by-nd|\/by-nc-nd)/.test(s);
+}
+export function stableId(a){return a.doi?'doi:'+a.doi:a.pmid?'pmid:'+a.pmid:a.pmcid?'pmcid:'+a.pmcid:a.providerId?'provider:'+a.providerId:'title:'+normalizedTitle(a.title)+'|'+a.date.slice(0,10)}
+export function normalize(raw){
+  const title=plain(raw.title),doi=doiNorm(raw.doi),date=publicationDate(raw.date);
+  if(!title)return null;
+  const pmid=/^\d+$/.test(String(raw.pmid||''))?String(raw.pmid):'';
+  const pmcid=/^PMC\d+$/i.test(String(raw.pmcid||''))?String(raw.pmcid).toUpperCase():'';
+  const source=plain(raw.source);
+  const originalUrl=doiURL(doi)||urlSafe(raw.originalUrl)||(pmid?'https://pubmed.ncbi.nlm.nih.gov/'+pmid+'/':pmcid?'https://pmc.ncbi.nlm.nih.gov/articles/'+pmcid+'/':'');
+  const abstract=plain(raw.abstract).slice(0,30000);
+  const a={title,doi,date,pmid,pmcid,source,authors:plain(raw.authors).slice(0,10000),abstract,classificationText:plain(raw.classificationText).slice(0,10000),language:String(raw.language||'').toLowerCase().slice(0,20),license:plain(raw.license),originalUrl,oaUrl:urlSafe(raw.oaUrl),isOA:raw.isOA===true,preprint:raw.preprint===true,retracted:raw.retracted===true,retractionNotice:raw.retractionNotice===true,type:plain(raw.type),sources:[...new Set((Array.isArray(raw.sources)?raw.sources:[raw.provider]).filter(x=>typeof x==='string'&&x.length<120))],providerId:plain(raw.providerId),trialIds:[...new Set((raw.trialIds||[]).filter(s=>/^NCT\d{8}$/.test(s)))],peerReviewed:raw.peerReviewed===true,abstractReusable:reusableLicense(raw.license)};
+  a.categories=classify(a);a.id=stableId(a);
+  return a;
+}
+function aliases(a){const t=normalizedTitle(a.title);return [a.doi&&'doi:'+a.doi,a.pmid&&'pmid:'+a.pmid,a.pmcid&&'pmcid:'+a.pmcid,a.providerId&&'provider:'+a.providerId,t.length>=24&&'title:'+t].filter(Boolean)}
+function merge(a,b){
+  const date=a.date&&b.date?(Date.parse(a.date)<=Date.parse(b.date)?a.date:b.date):a.date||b.date;
+  const abs=[a,b].filter(x=>x.abstractReusable&&x.abstract).sort((x,y)=>y.abstract.length-x.abstract.length)[0]||[a,b].sort((x,y)=>y.abstract.length-x.abstract.length)[0];
+  const r={...a,doi:a.doi||b.doi,pmid:a.pmid||b.pmid,pmcid:a.pmcid||b.pmcid,date,originalUrl:doiURL(a.doi||b.doi)||a.originalUrl||b.originalUrl,oaUrl:a.oaUrl||b.oaUrl,isOA:a.isOA||b.isOA,abstract:abs.abstract,license:abs.license||a.license||b.license,abstractReusable:abs.abstractReusable,authors:a.authors||b.authors,source:a.source||b.source,language:a.language||b.language,type:a.type||b.type,preprint:a.preprint||b.preprint,retracted:a.retracted||b.retracted,retractionNotice:a.retractionNotice||b.retractionNotice,peerReviewed:a.peerReviewed||b.peerReviewed,sources:[...new Set([...a.sources,...b.sources])],categories:[...new Set([...a.categories,...b.categories])],trialIds:[...new Set([...a.trialIds,...b.trialIds])]};
+  r.id=stableId(r);return r;
+}
+export function deduplicate(items){
+  const groups=new Set(),idx=new Map();
+  for(const raw of items){const a=raw?.categories?raw:normalize(raw);if(!a)continue;let matches=[...new Set(aliases(a).map(x=>idx.get(x)).filter(Boolean))];
+    // Equal titles alone cannot merge different DOIs (preprint vs published paper).
+    matches=matches.filter(b=>!a.doi||!b.doi||a.doi===b.doi);
+    let combined=a;for(const b of matches){combined=merge(b,combined);groups.delete(b);for(const k of aliases(b))idx.set(k,combined)}
+    groups.add(combined);for(const k of aliases(combined))idx.set(k,combined);
+  }return [...groups];
+}
+export function eligible(items,now=Date.now()){
+  return deduplicate(items).filter(a=>a.isOA && a.oaUrl && a.originalUrl && a.categories.length && inWindow(a.date,now) && (!a.type || !/^(?:dataset|book|book-chapter|dissertation|report|paratext|news|editorial|letter|erratum|reference-entry|standard|peer-review|grant)$/i.test(a.type) || a.retractionNotice)).map(a=>{
+    // Do not redistribute or translate abstracts with no compatible reuse permission.
+    const {classificationText,providerId,abstractReusable,...record}=a;
+    const abstract=a.abstractReusable?a.abstract:'';
+    const trialIds=[...new Set([...a.trialIds,...(a.abstract.match(/\bNCT\d{8}\b/g)||[])])];
+    return {...record,abstract,trialIds,abstractAvailable:!!abstract,category:record.categories[0]};
+  }).sort((a,b)=>Date.parse(b.date)-Date.parse(a.date)||a.title.localeCompare(b.title));
+}
+export function validateSaved(a){
+  if(!a||typeof a!=='object'||typeof a.title!=='string'||a.title.length>3000||!urlSafe(a.originalUrl)||!publicationDate(a.date))return null;
+  const n=normalize({...a,providerId:a.providerId||(!a.doi&&!a.pmid&&!a.pmcid&&typeof a.id==='string'&&a.id.startsWith('provider:')?a.id.slice(9):''),abstractReusable:a.abstractReusable===true||reusableLicense(a.license)});
+  if(!n||!n.isOA||!n.oaUrl||!Array.isArray(a.categories)||!a.categories.some(x=>CATEGORY_IDS.includes(x)))return null;
+  n.categories=[...new Set(a.categories.filter(x=>CATEGORY_IDS.includes(x)))];
+  const safe={...n,abstract:n.abstractReusable?n.abstract:'',category:n.categories[0],savedAt:typeof a.savedAt==='string'?a.savedAt:new Date().toISOString()};
+  safe.verifiedTrials=Array.isArray(a.verifiedTrials)?a.verifiedTrials.filter(x=>/^NCT\d{8}$/.test(x)):[];
+  if(a.translations&&typeof a.translations==='object'){safe.translations={};for(const lang of LANGUAGES){const v=a.translations[lang];if(v&&typeof v.title==='string'&&v.title.length<=10000&&typeof v.abstract==='string'&&v.abstract.length<=60000)safe.translations[lang]={title:v.title,abstract:safe.abstract?v.abstract:''}}}
+  return safe;
+}
