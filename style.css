@@ -655,3 +655,20 @@ body {
 
 .article-card{min-width:0;overflow-wrap:anywhere}
 .article-time{flex-shrink:0}
+
+/* Topic areas: pastel surfaces, original white article cards. */
+.section-nav { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 8px; }
+.section-link { display:inline-flex; align-items:center; justify-content:center; padding:8px 13px; border:1px solid #a6aab1; border-radius:6px; color:#1f2937; text-decoration:none; font-weight:600; font-size:14px; line-height:1.35; text-align:center; }
+.section-link:hover { border-color:#4b5563; text-decoration:underline; }
+.section-link[aria-current="page"] { border-color:#374151; box-shadow:inset 0 -3px 0 #374151; }
+.section-link:focus-visible { outline:2px solid #1f2937; outline-offset:2px; }
+[data-section="medicine"] { --section-bg:#edf8ed; --section-tab:#d9efd9; }
+[data-section="exact"] { --section-bg:#fff0ef; --section-tab:#fbdad8; }
+[data-section="humanities"] { --section-bg:#faf0fa; --section-tab:#eedcf2; }
+[data-section="agriculture"] { --section-bg:#fffbed; --section-tab:#fff0bc; }
+[data-section="oceanology"] { --section-bg:#edf7ff; --section-tab:#d7eafc; }
+[data-section="allSaved"] { --section-tab:#f1f3f5; }
+body[data-section], body[data-section] .header { background-color:var(--section-bg,#f9fafb); }
+.section-link { background-color:var(--section-tab,#f1f3f5); }
+.article-card { background-color:#fff; }
+@media(max-width:600px) { .section-nav { gap:6px; } .section-link { flex:1 1 130px; padding:9px 8px; font-size:13px; } }
