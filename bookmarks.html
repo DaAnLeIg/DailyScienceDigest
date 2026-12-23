@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bookmarks - Daily Science Digest</title>
+    <link rel="stylesheet" href="./style.css">
+</head>
+<body data-page="bookmarks">
+    <!-- Top bar -->
+    <div class="top-bar">
+        <div class="container">
+            <span>Daily Science Digest App</span>
+            <span>•</span><nav class="digest-nav" aria-label="Navigation"><a id="navDigest" href="index.html">Digest</a><a id="navBookmarks" href="bookmarks.html">Bookmarks</a></nav>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="header-left">
+                    <h1 id="siteTitle">Daily Science Digest</h1>
+                </div>
+                <div class="header-right">
+                    <div class="category-filter">
+                        <button class="btn" id="categoryBtn" aria-expanded="false">
+                            <span id="categoriesText">Categories</span> (<span id="categoryCount">All</span>)
+                            <svg class="icon" viewBox="0 0 20 20" fill="currentColor">
+                                <path d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 10.94l3.71-3.71a.75.75 0 1 1 1.06 1.06l-4.24 4.24a.75.75 0 0 1-1.06 0L5.21 8.29a.75.75 0 0 1 .02-1.08z"/>
+                            </svg>
+                        </button>
+                        <div class="category-dropdown" id="categoryDropdown">
+                            <div class="category-content">
+
+                                <!-- Categories will be populated by JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+                    <select class="btn" id="languageSelect">
+                        <option value="en">English</option>
+                        <option value="zh">中文</option>
+                        <option value="es">Español</option>
+                        <option value="fr">Français</option>
+                        <option value="pt">Português</option>
+                        <option value="de">Deutsch</option>
+                        <option value="he">עברית</option>
+                        <option value="ru">Русский</option>
+                        <option value="ja">日本語</option>
+                        <option value="ko">한국어</option>
+                        <option value="it">Italiano</option>
+                        <option value="tr">Türkçe</option>
+                        <option value="ar">العربية</option>
+                    </select>
+                </div>
+            </div>
+            <p class="subtitle" id="siteSubtitle">Latest scientific discoveries from the past 7 days</p>
+            
+            <!-- Search bar -->
+            <div class="search-container">
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="Search articles across multiple sources..." class="search-input">
+                    <button id="searchBtn" class="search-btn">
+                        <svg class="search-icon" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd"/>
+                        </svg>
+                    </button>
+                    <button id="clearSearchBtn" class="clear-btn" style="display: none;">
+                        <svg class="clear-icon" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/>
+                        </svg>
+                    </button>
+                </div>
+                <div class="search-status" id="searchStatus" role="status"></div><div class="digest-tools"><button class="btn" id="refreshBtn">Refresh</button><button class="btn" id="enableTranslation">Enable translation</button><div id="bookmarkTools" hidden><button class="btn" id="exportBookmarks">Export bookmarks</button><button class="btn" id="importBookmarks">Import bookmarks</button><input type="file" id="bookmarkInput" accept="application/json,.json" hidden></div></div><div class="search-status" id="actionStatus" role="status"></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main content -->
+    <main class="main">
+        <div class="container">
+            <!-- Loading spinner -->
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <span id="loadingText">Loading articles...</span>
+            </div>
+
+            <!-- Error message -->
+            <div class="error" id="error" style="display: none;">
+                <p id="errorText">Error loading articles</p>
+                <button class="btn" onclick="location.reload()">Try again</button>
+            </div>
+
+            <!-- Articles grid -->
+            <div class="articles-grid" id="articlesGrid">
+                <!-- Articles will be populated by JavaScript -->
+            </div>
+
+            <button class="btn load-more" id="loadMore" hidden>Load more</button>
+            <!-- No articles message -->
+            <div class="no-articles" id="noArticles" style="display: none;">
+                <p>No articles found for the selected category.</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-links">
+                <a href="terms.html">Terms</a>
+                <a href="policy.html">Privacy Policy</a>
+                <a href="about.html">About</a>
+            </div>
+            <p class="mission" id="researchNotice">Research only; not medical advice.</p><p class="mission">Our mission is to democratize scientific knowledge and keep the world informed about the latest discoveries. We aggregate and present scientific articles from open access sources to promote science literacy and accessibility.</p>
+            <p class="copyright">© 2025 Daily Science Digest. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="./config.js"></script>
+    <script type="module" src="./script.js"></script>
+</body>
+</html>

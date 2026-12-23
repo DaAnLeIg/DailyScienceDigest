@@ -1,20 +1,16 @@
 {
   "name": "daily-science-digest",
-  "version": "1.0.0",
-  "description": "Daily Science Digest with Cloudflare Worker backend",
-  "main": "src/worker.js",
+  "version": "3.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Seven-day open-access medical and life science digest",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview",
-    "deploy": "wrangler deploy",
-    "dev-worker": "wrangler dev"
+    "dev": "node scripts/serve.mjs",
+    "build": "node scripts/build.mjs",
+    "preview": "node scripts/serve.mjs dist",
+    "collect": "node scripts/collect.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "check": "node --check script.js && node --check src/worker.js && node --test tests/*.test.mjs"
   },
-  "devDependencies": {
-    "vite": "^5.0.0",
-    "wrangler": "^3.0.0"
-  },
-  "keywords": ["science", "articles", "digest", "cloudflare", "worker"],
-  "author": "Your Name",
-  "license": "MIT"
+  "engines": {"node": ">=20"}
 }

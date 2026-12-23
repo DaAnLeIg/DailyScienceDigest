@@ -1,112 +1,14 @@
-# Развертывание Daily Science Digest
+# Публикация на GitHub Pages
 
-## Архитектура
+1. Распаковать архив в отдельную папку; проверить `npm ci`, `npm test`, `npm run dev`. Сделать резервную копию текущего репозитория.
+2. Перенести новые файлы в клон репозитория `DaAnLeIg/DailyScienceDigest` в отдельной ветке. Удалить старые несовместимые сборочные файлы/дубли только после сравнения с этой версией. **Не копировать `node_modules/` или `dist/` в Git.**
+3. В GitHub: Settings → Pages → Build and deployment → Source → GitHub Actions. При необходимости разрешить workflow `contents:write`, Pages и ID token. Проверить branch protection: workflow сохраняет снимок `data.json` в ветку, а затем публикует `dist/`.
+4. Settings → Secrets and variables → Actions: задать при наличии `CONTACT_EMAIL`, `UNPAYWALL_EMAIL`, `OPENALEX_API_KEY`, `NCBI_API_KEY`, а для предварительного перевода — `LIBRETRANSLATE_URL` и `LIBRETRANSLATE_API_KEY`. Переменные `SOURCE_MAX_PAGES`, `TRANSLATE_LANGUAGES`, `TRANSLATION_BUDGET` задаются в Variables.
+5. Проверить отдельную ветку локально, затем объединить её с `main`. В Actions вручную запустить `Collect and publish science digest`. При ошибке одного источника публикация продолжается с отмеченным неполным покрытием; при отказе всех источников задача сбора завершается ошибкой и сохраняет предыдущий файл.
+6. После успешной публикации проверить https://daanleig.github.io/DailyScienceDigest/ и действия на мобильном устройстве. Расписание workflow: 01:17, 07:17, 13:17, 19:17 UTC (четыре запуска в сутки). GitHub Actions может задерживать или пропускать запланированные запуски, в частности при неактивном публичном репозитории. Ручной запуск доступен отдельно.
 
-1. **Cloudflare Worker** - собирает статьи раз в день, сохраняет в KV на 48 часов
-2. **IndexedDB** - локальный кэш для мгновенного отображения
-3. **Fallback** - data.json для офлайн режима
+**Примечание:** текущий архив не изменяет удалённый репозиторий и действующую страницу GitHub Pages. Workflow, как и сам сайт, нужно проверить в твоём репозитории. Не хранить секреты на стороне браузера. При невозможности записи ботом из-за защиты ветки следует адаптировать сохранение снимка под политику репозитория (например, отдельная data-ветка или артефакт хостинга).
 
-## Настройка Cloudflare Worker
+## Опциональный Cloudflare Worker
 
-### 1. Установка Wrangler
-
-```bash
-npm install -g wrangler
-```
-
-### 2. Авторизация
-
-```bash
-wrangler login
-```
-
-### 3. Создание KV namespace
-
-```bash
-wrangler kv:namespace create "KV"
-```
-
-Скопируйте полученный ID и вставьте в `wrangler.toml`:
-
-```toml
-[[kv_namespaces]]
-binding = "KV"
-id = "your-kv-namespace-id-here"
-```
-
-### 4. Развертывание Worker
-
-```bash
-wrangler deploy
-```
-
-### 5. (Опционально) Настройка Cron
-
-Раскомментируйте в `wrangler.toml`:
-
-```toml
-[[triggers]]
-crons = ["0 3 * * *"]
-```
-
-## Настройка клиента
-
-### 1. Обновите URL API
-
-В `script.js` измените URL на ваш Worker:
-
-```javascript
-const r = await fetch('https://your-worker.your-subdomain.workers.dev/api/digest.json', { cache: 'no-store' });
-```
-
-### 2. Настройка CORS
-
-Worker уже настроен на CORS для всех доменов. Если нужны ограничения, измените в `src/worker.js`:
-
-```javascript
-"access-control-allow-origin": "https://yourdomain.com",
-```
-
-## Логика работы
-
-### Серверная часть (Worker)
-- Раз в день собирает статьи из OpenAlex/Crossref/EuropePMC
-- Сохраняет в KV с TTL 48 часов
-- Отдает по `/api/digest.json` ближайший актуальный дайджест
-
-### Клиентская часть
-1. **Мгновенное отображение**: показывает кэш из IndexedDB (если не старше 48ч)
-2. **Фоновое обновление**: запрашивает свежий дайджест с сервера
-3. **Обновление кэша**: если пришел новый `generatedAt`, обновляет IndexedDB
-4. **Fallback**: если ничего нет, загружает `data.json`
-
-## Мониторинг
-
-### Проверка Worker
-```bash
-wrangler tail
-```
-
-### Проверка KV
-```bash
-wrangler kv:key list --binding KV
-```
-
-### Проверка API
-```bash
-curl https://your-worker.your-subdomain.workers.dev/api/digest.json
-```
-
-## Производительность
-
-- **Первая загрузка**: ~2-3 секунды (сборка дайджеста)
-- **Повторные загрузки**: ~100-200мс (из KV)
-- **Локальный кэш**: мгновенно (из IndexedDB)
-- **TTL**: 48 часов для свежести данных
-
-## Безопасность
-
-- Worker не требует API ключей для базовых источников
-- CORS настроен для безопасного доступа
-- KV автоматически очищается через 48 часов
-- Локальный кэш контролируется браузером
+`src/worker.js` может отдавать заранее подготовленный снимок из KV и фильтровать его по дате. Основной статический сайт не нуждается в Worker. Для API на отдельном домене настрой KV binding и `DIGEST_URL` в публичной конфигурации. Прокси переводчика отключён по умолчанию: включать его только за внешним ограничением запросов и квот, поскольку CORS/Origin не являются аутентификацией. Прямая настройка в Cloudflare не производилась.

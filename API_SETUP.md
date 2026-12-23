@@ -1,201 +1,53 @@
-# API Setup Guide for Article Sources
+# API и перевод
 
-This guide explains how to set up API keys for the various article sources integrated into your Daily Science Digest application.
+По умолчанию сборщик использует публичные интерфейсы Europe PMC, PubMed, OpenAlex (доступ зависит от действующей квоты), Crossref, DOAJ, bioRxiv, medRxiv и arXiv. Запросы выполняет Node.js, не браузер посетителя. Каждый источник имеет независимый статус, пагинацию и ограничение запросов.
 
-## Quick Setup
+## Переменные окружения
 
-1. **Copy the configuration file:**
-   ```bash
-   cp config.js config.local.js
-   ```
+В PowerShell пример: `$env:CONTACT_EMAIL = "your-real-email@example.com"`. Не добавляй настоящий email, API-ключи или токены в `config.js`, `data.json` и экспортируемый код.
 
-2. **Edit `config.local.js`** and add your API keys (see details below)
+| Переменная | Назначение |
+|---|---|
+| `CONTACT_EMAIL` / `UNPAYWALL_EMAIL` | Контакт для Unpaywall; без него проверка пропускается с явным статусом. |
+| `OPENALEX_API_KEY` | Собственный ключ OpenAlex при необходимости. |
+| `NCBI_API_KEY` | Опциональный ключ NCBI. |
+| `SOURCE_MAX_PAGES` | Бюджет страниц по источнику, по умолчанию 12, максимум 100; конкретные адаптеры распределяют его между запросами. |
+| `UNPAYWALL_LIMIT` | До 100 проверок по умолчанию, максимум 1000 за запуск. |
+| `TRIAL_LIMIT` | До 25 NCT по умолчанию, максимум 100. |
+| `PEDRO_RECORDS_FILE` | Путь к разрешённому JSON-экспорту с записями нормализуемой схемы. Автоматического извлечения защищённых или ограниченных страниц нет. |
+| `LIBRETRANSLATE_URL` | Полный адрес сервиса `/translate`; для публичного сервера HTTPS. |
+| `LIBRETRANSLATE_API_KEY` | Ключ при необходимости; только серверный секрет. |
+| `TRANSLATE_LANGUAGES` | Целевые языки через запятую (по умолчанию все 13). |
+| `TRANSLATION_BUDGET` | Максимум вызовов за сбор, по умолчанию 1000, верхняя граница 50000; дополнительно лимит времени 12 минут. |
 
-3. **Update `index.html`** to load your local config:
-   ```html
-   <script src="./config.local.js"></script>
-   <script defer src="./script.js"></script>
-   ```
+Пример короткого тестового сбора в PowerShell: `$env:SOURCE_MAX_PAGES = "1"; npm run collect`.
 
-## API Sources & Setup
+## Перевод: три уровня
 
-### 1. OpenAlex ✅ (No Key Required)
-- **What it is:** Global index with millions of publications in multiple languages
-- **Setup:** No configuration needed
-- **Usage:** `fetchOpenAlex(query)`
+1. Готовые переводы в JSON, если сервис настроен на этапе сборки.
+2. Встроенные Chromium `Translator` и `LanguageDetector`, если конкретный браузер и языковая пара поддерживаются. Для скачивания модели может потребоваться подтверждение/нажатие «Enable translation»; перевод не мгновенный и не гарантирован на всех устройствах.
+3. Если встроенный перевод недоступен, опциональный совместимый LibreTranslate endpoint из `config.js` с CORS, без секретного API-ключа в клиенте. На странице статус отличается от оригинала, переведённые заголовки и аннотации кешируются.
 
-### 2. Crossref ✅ (No Key Required, but Polite)
-- **What it is:** Metadata for articles/DOIs, multilingual support
-- **Setup:** Add your email to `CROSSREF_MAILTO`
-- **Usage:** `fetchCrossref(query)`
-- **Why:** Helps Crossref understand usage patterns
+Оптимальный бесплатный с точки зрения лицензии вариант для полного контроля — собственный экземпляр [LibreTranslate](https://docs.libretranslate.com/), например локальный Docker:
 
-### 3. Europe PMC ✅ (No Key Required)
-- **What it is:** European PubMed Central + preprints, supports JSON and multi-language search
-- **Setup:** No configuration needed
-- **Usage:** `fetchEuropePMC(query)`
-
-### 4. PubMed/NCBI E-utilities ✅ (Optional Key)
-- **What it is:** Medical and scientific literature database
-- **Setup:** Optional - add `NCBI_API_KEY` for higher rate limits
-- **Usage:** `fetchPubMed(query)`
-- **Get API key:** https://www.ncbi.nlm.nih.gov/account/settings/
-
-### 5. arXiv ✅ (No Key Required)
-- **What it is:** Preprints (physics, mathematics, CS, etc.)
-- **Setup:** No configuration needed
-- **Usage:** `fetchArxiv(query)`
-
-### 6. DOAJ ✅ (No Key Required)
-- **What it is:** Directory of Open Access Journals
-- **Setup:** No configuration needed (key only needed for publishers)
-- **Usage:** `fetchDOAJ(query)`
-
-### 7. Unpaywall ⚠️ (Email Required)
-- **What it is:** Finds open-access PDFs for DOIs
-- **Setup:** Add your email to `UNPAYWALL_EMAIL`
-- **Usage:** `fetchUnpaywall(doi)` (helper function)
-- **Note:** Email is required by their terms of service
-
-### 8. Semantic Scholar 🔑 (API Key Required)
-- **What it is:** AI-powered academic search engine
-- **Setup:** Add your API key to `S2_API_KEY`
-- **Usage:** `fetchSemanticScholar(query)`
-- **Get API key:** https://www.semanticscholar.org/product/api
-- **Rate limits:** Free tier available
-
-### 9. CORE 🔑 (API Key Required)
-- **What it is:** Global aggregator of open-access publications (multilingual)
-- **Setup:** Add your API key to `CORE_API_KEY`
-- **Usage:** `fetchCORE(query)`
-- **Get API key:** https://core.ac.uk/api-v2
-- **Rate limits:** Free tier available
-
-### 10. OpenAIRE Graph ✅ (No Key Required)
-- **What it is:** European research infrastructure for open science
-- **Setup:** No configuration needed
-- **Usage:** `fetchOpenAIRE(query)`
-
-## Configuration Examples
-
-### Basic Setup (No Keys)
-```javascript
-window.APP_CONFIG = {
-  UNPAYWALL_EMAIL: 'your_email@example.com',
-  CROSSREF_MAILTO: 'your_email@example.com',
-  // Other settings...
-};
-```
-
-### Full Setup (With All Keys)
-```javascript
-window.APP_CONFIG = {
-  S2_API_KEY: 'your_semantic_scholar_key',
-  CORE_API_KEY: 'your_core_api_key',
-  UNPAYWALL_EMAIL: 'your_email@example.com',
-  CROSSREF_MAILTO: 'your_email@example.com',
-  NCBI_API_KEY: 'your_ncbi_api_key', // optional
-  DEFAULT_RESULTS_PER_PAGE: 20,
-  MAX_RESULTS_PER_SOURCE: 50,
-  API_TIMEOUT: 10000
-};
-```
-
-### For Vite Users (Environment Variables)
-Create a `.env` file:
 ```bash
-VITE_S2_API_KEY=your_semantic_scholar_key
-VITE_CORE_API_KEY=your_core_api_key
-VITE_UNPAYWALL_EMAIL=your_email@example.com
-VITE_CROSSREF_MAILTO=your_email@example.com
-VITE_NCBI_API_KEY=your_ncbi_api_key
+docker run --rm -p 5000:5000 libretranslate/libretranslate
 ```
 
-## Usage Examples
+Для предварительной трансляции при локальном тесте: `$env:LIBRETRANSLATE_URL = "http://localhost:5000/translate"`; затем `npm run collect`. Программное обеспечение бесплатное, но хостинг, ресурсы машины, языковые модели, время и трафик могут иметь стоимость. Для GitHub Actions нужен сетевой HTTPS endpoint, доступный runner. Проверь `/languages` на наличие всех нужных пар; модельный перевод на иврит и другие языки может требовать отдельной настройки. Не следует отправлять ключи в публичный JS. Для большой ленты автообновление и перевод ограничиваются квотами; настрой переводчик и язык/приоритеты перед публичной эксплуатацией.
 
-### Single Source Search
-```javascript
-// Search OpenAlex
-const articles = await fetchOpenAlex('machine learning');
+## Документация баз
 
-// Search Semantic Scholar (requires API key)
-const articles = await fetchSemanticScholar('artificial intelligence');
-```
+- [NCBI E-utilities](https://www.ncbi.nlm.nih.gov/books/NBK25501/)
+- [Europe PMC REST](https://europepmc.org/RestfulWebService)
+- [OpenAlex API](https://docs.openalex.org/)
+- [Crossref REST API](https://www.crossref.org/documentation/retrieve-metadata/rest-api/)
+- [DOAJ API](https://doaj.org/api/docs)
+- [bioRxiv / medRxiv API](https://api.biorxiv.org/)
+- [arXiv API](https://info.arxiv.org/help/api/index.html)
+- [Unpaywall API](https://unpaywall.org/products/api)
+- [PEDro search](https://search.pedro.org.au/advanced-search)
+- [ClinicalTrials API](https://clinicaltrials.gov/data-api/api)
+- [Chrome Translator API](https://developer.chrome.com/docs/ai/translator-api)
 
-### Combined Search
-```javascript
-// Search all available sources
-const articles = await searchAllSources('climate change', {
-  sources: ['openalex', 'crossref', 'arxiv'], // specify which sources to use
-  maxResultsPerSource: 10,
-  timeout: 15000
-});
-```
-
-### Custom Search Configuration
-```javascript
-// Search only sources that don't require keys
-const articles = await searchAllSources('neuroscience', {
-  sources: ['openalex', 'crossref', 'europepmc', 'pubmed', 'arxiv', 'doaj', 'openaire'],
-  maxResultsPerSource: 25
-});
-```
-
-## Security Notes
-
-⚠️ **Important:** Never commit API keys to public repositories!
-
-1. **Use `config.local.js`** instead of `config.js` for your keys
-2. **Add `config.local.js` to `.gitignore`**
-3. **Use environment variables** for production deployments
-4. **Rotate keys regularly** for security
-
-## Rate Limits & Best Practices
-
-- **OpenAlex:** No formal limits, but be respectful
-- **Crossref:** 50 requests/second, 500,000/month
-- **Europe PMC:** 15 requests/second
-- **PubMed:** 3 requests/second without key, 10 with key
-- **arXiv:** No formal limits
-- **Semantic Scholar:** Varies by plan (free tier available)
-- **CORE:** Varies by plan (free tier available)
-
-## Error Handling
-
-All functions include proper error handling:
-- Network failures return empty arrays
-- API errors are logged to console
-- Timeouts are configurable
-- Graceful degradation when keys are missing
-
-## Testing Your Setup
-
-You can test individual APIs in the browser console:
-
-```javascript
-// Test OpenAlex
-fetchOpenAlex('machine learning').then(console.log);
-
-// Test with your API key
-fetchSemanticScholar('AI').then(console.log);
-
-// Test combined search
-searchAllSources('climate change').then(console.log);
-```
-
-## Troubleshooting
-
-### Common Issues:
-
-1. **CORS errors:** Some APIs may require server-side requests
-2. **Rate limiting:** Implement delays between requests if needed
-3. **Missing keys:** Functions will log warnings and skip those sources
-4. **Network timeouts:** Increase `API_TIMEOUT` in config
-
-### Debug Mode:
-Enable detailed logging by setting:
-```javascript
-window.APP_CONFIG.DEBUG = true;
-```
-
-This will log detailed information about API requests and responses.
+Ключи и email не предоставлялись при проверке архива. Прямой Unpaywall и авторизованный импорт PEDro не проверялись с живыми учётными данными.
