@@ -2,7 +2,8 @@ name: Collect and publish science digest
 on:
   workflow_dispatch:
   schedule:
-    - cron: '17 1,7,13,19 * * *'
+    - cron: '0 21 * * *'
+    - cron: '0 22 * * *'
   push:
     branches: [main]
 permissions:
@@ -22,19 +23,38 @@ jobs:
         with:
           node-version: '22'
       - run: npm ci && npm test
+      - name: Check Jerusalem midnight
+        id: midnight
+        env:
+          EVENT: ${{ github.event_name }}
+          SCHEDULE: ${{ github.event.schedule }}
+        run: |
+          if [ "$EVENT" = schedule ]; then
+            offset=$(TZ=Asia/Jerusalem date +%z)
+            hour=$(echo "$SCHEDULE" | cut -d " " -f 2)
+            if { [ "$offset" = +0300 ] && [ "$hour" = 21 ]; } || { [ "$offset" = +0200 ] && [ "$hour" = 22 ]; }; then
+              echo 'collect=true' >> "$GITHUB_OUTPUT"
+            else
+              echo 'collect=false' >> "$GITHUB_OUTPUT"
+            fi
+          elif [ "$EVENT" = workflow_dispatch ]; then
+            echo 'collect=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'collect=false' >> "$GITHUB_OUTPUT"
+          fi
       - name: Collect current publications
+        if: steps.midnight.outputs.collect == 'true'
         env:
           CONTACT_EMAIL: ${{ secrets.CONTACT_EMAIL }}
           UNPAYWALL_EMAIL: ${{ secrets.UNPAYWALL_EMAIL }}
           OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
           NCBI_API_KEY: ${{ secrets.NCBI_API_KEY }}
-          LIBRETRANSLATE_URL: ${{ secrets.LIBRETRANSLATE_URL }}
-          LIBRETRANSLATE_API_KEY: ${{ secrets.LIBRETRANSLATE_API_KEY }}
           TRANSLATE_LANGUAGES: ${{ vars.TRANSLATE_LANGUAGES }}
           TRANSLATION_BUDGET: ${{ vars.TRANSLATION_BUDGET }}
           SOURCE_MAX_PAGES: ${{ vars.SOURCE_MAX_PAGES || '1' }}
         run: npm run collect
       - name: Save verified snapshot for partial outages
+        if: steps.midnight.outputs.collect == 'true'
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
