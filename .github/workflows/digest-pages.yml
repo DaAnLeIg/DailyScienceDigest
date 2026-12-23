@@ -23,7 +23,6 @@ jobs:
           node-version: '22'
       - run: npm ci && npm test
       - name: Collect current publications
-        if: github.event_name != 'push'
         env:
           CONTACT_EMAIL: ${{ secrets.CONTACT_EMAIL }}
           UNPAYWALL_EMAIL: ${{ secrets.UNPAYWALL_EMAIL }}
@@ -33,10 +32,9 @@ jobs:
           LIBRETRANSLATE_API_KEY: ${{ secrets.LIBRETRANSLATE_API_KEY }}
           TRANSLATE_LANGUAGES: ${{ vars.TRANSLATE_LANGUAGES }}
           TRANSLATION_BUDGET: ${{ vars.TRANSLATION_BUDGET }}
-          SOURCE_MAX_PAGES: ${{ vars.SOURCE_MAX_PAGES }}
+          SOURCE_MAX_PAGES: ${{ vars.SOURCE_MAX_PAGES || '1' }}
         run: npm run collect
       - name: Save verified snapshot for partial outages
-        if: github.event_name != 'push'
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
