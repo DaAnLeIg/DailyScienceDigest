@@ -115,17 +115,19 @@ function render(reset=true){
   let cursor=0;
   async function work(){while(!signal.aborted&&cursor<missing.length){const a=missing[cursor++];if(sourceLanguage(a)===lang){const v={title:a.title,abstract:a.abstract,status:'same'};translated.set(lang+'|'+a.id,v);visible.get(a.id)?.(v);continue}
     let v;try{v=await translateArticle(a,lang,{endpoint:cfg.TRANSLATION_ENDPOINT||'',signal})}catch{v={title:a.title,abstract:a.abstract,status:'unavailable'}}
-    if(signal.aborted)return;translated.set(lang+'|'+a.id,v);visible.get(a.id)?.(v);
+    if(signal.aborted)return; if(v.status!=='unavailable')translated.set(lang+'|'+a.id,v);visible.get(a.id)?.(v);
   }}
   // Limit native/API work and avoid a burst for large collections.
   Promise.all([work(),work(),work()]).catch(()=>{});
 }
-async function refresh(){
+const jerusalemDay=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jerusalem',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+async function refresh(force=false){
   if(page==='bookmarks')return;
   if(loading)return;loading=true;$('loading').style.display='flex';$('error').style.display='none';
   try{
     let cached;try{cached=await get('cache','digest-v3')}catch{}
     if(cached?.schema===3&&Array.isArray(cached.articles)){digest=cached;articles=cached.articles.filter(validRecord).filter(a=>inWindow(a.date));render()}
+    if(!force&&cached?.success&&cached.generatedAt&&getSetting('snapshotCheckedDay')===jerusalemDay()&&articles.length)return;
     const response=await fetch(cfg.DIGEST_URL||'./data.json',{cache:'no-cache',signal:AbortSignal.timeout(20000)});
     if(!response.ok)throw Error('HTTP '+response.status);
     const fresh=await response.json();
@@ -134,7 +136,7 @@ async function refresh(){
     const incoming=fresh.articles.filter(validRecord).filter(a=>inWindow(a.date));
     // Do not silently hide previously verified, still current records after partial source outages.
     if(fresh.partial&&articles.length){const index=new Map(articles.map(x=>[x.id,x]));for(const a of incoming)index.set(a.id,a);articles=[...index.values()].sort((a,b)=>Date.parse(b.date)-Date.parse(a.date))}else articles=incoming;
-    digest={...fresh,articles};translated.clear();loadError=false;try{await put('cache','digest-v3',digest)}catch{}
+    digest={...fresh,articles};setSetting('snapshotCheckedDay',jerusalemDay());translated.clear();loadError=false;try{await put('cache','digest-v3',digest)}catch{}
   }catch(e){loadError=true;if(!articles.length){$('error').style.display='block';$('errorText').textContent=t('partialCoverage')+'; '+t('noCurrent')}}
   finally{loading=false;$('loading').style.display='none';render()}
 }
@@ -147,7 +149,7 @@ async function init(){
   $('languageSelect').onchange=e=>{language=e.target.value;setSetting('language',language);displayCount=60;updateUI();translationRetry()};
   $('searchInput').oninput=e=>{search=e.target.value;$('clearSearchBtn').style.display=search?'flex':'none';displayCount=60;render()};
   $('searchBtn').onclick=()=>render();$('clearSearchBtn').onclick=()=>{$('searchInput').value='';search='';$('clearSearchBtn').style.display='none';render()};
-  $('refreshBtn').onclick=refresh;$('loadMore').onclick=()=>{displayCount+=60;render()};
+  $('refreshBtn').onclick=()=>refresh(true);$('loadMore').onclick=()=>{displayCount+=60;render()};
   if('IntersectionObserver' in window){const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)&&!$('loadMore').hidden){displayCount+=60;render()}},{rootMargin:'180px'});observer.observe($('loadMore'))}$('enableTranslation').onclick=translationRetry;
   $('exportBookmarks').onclick=()=>{const b=new Blob([JSON.stringify({schema:1,bookmarks},null,2)],{type:'application/json'});const a=el('a');a.href=URL.createObjectURL(b);a.download='daily-science-bookmarks.json';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)};
   $('importBookmarks').onclick=()=>$('bookmarkInput').click();
