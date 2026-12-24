@@ -1,7 +1,6 @@
 import {CATEGORY_IDS,SECTIONS,SECTION_IDS,sanitizeSection,sanitizeSubcategories,sectionMatches,LANGUAGES,inWindow,urlSafe,doiURL,normalizedTitle} from './src/digest-core.mjs';
 import {translateUI} from './src/i18n.mjs';
 import {get,put,getAll,saveBookmark,remove,importBookmarks,bookmarkMatches} from './src/storage.mjs';
-import {translateArticle,sourceLanguage,activateTranslation} from './src/translation.mjs';
 
 const $=id=>document.getElementById(id), cfg=window.APP_CONFIG||{}, page=document.body.dataset.page||'digest';
 let language='en',section='medicine',filters={},categories=['all'],allSaved=false,articles=[],bookmarks=[],digest=null,displayCount=60,search='',renderId=0,controller=null,loading=false,bookmarkStorage=true,loadError=false;
@@ -88,7 +87,7 @@ function selectedList(){
 }
 function card(a,current){
   const card=el('article','article-card'),head=el('div','article-header'),controls=el('div','article-controls');
-  const state=el('span','translation-status',t('translating'));head.append(controls,el('span','article-time',a.date.slice(0,10)));controls.append(bookmarkButton(a),state);card.append(head);
+  const state=el('span','translation-status','');head.append(controls,el('span','article-time',a.date.slice(0,10)));controls.append(bookmarkButton(a));card.append(head);
   const cats=el('div','article-categories');for(const k of a.categories.filter(c=>CATEGORY_IDS.includes(c)))cats.append(el('span','article-category',t(k)));card.append(cats);
   if(a.retracted||a.retractionNotice)card.append(el('p','article-warning',t(a.retracted?'retracted':'retractionNotice')));
   if(a.preprint&&!a.retracted)card.append(el('p','article-warning',t('preprint')));
@@ -97,9 +96,7 @@ function card(a,current){
   const footer=el('div','article-link');footer.append(link(t('originalPublication'),a.originalUrl));if(a.oaUrl!==a.originalUrl)footer.append(link(t('openAccess'),a.oaUrl));
   for(const n of a.verifiedTrials||[])if(/^NCT\d{8}$/.test(n))footer.append(link(t('trial')+': '+n,'https://clinicaltrials.gov/study/'+n));
   if(a.categories.includes('physiotherapy'))footer.append(link(t('pedro'),'https://search.pedro.org.au/advanced-search'));card.append(footer);
-  function apply(v){if(current!==renderId)return;title.textContent=v.title||a.title;p.textContent=v.abstract||t('abstractUnavailable');state.textContent=v.status==='translated'?t('machineTranslation'):v.status==='same'?'':t('originalUnavailable');state.title=v.status==='unavailable'?t('translationFailed'):state.textContent;}
-  const cached=translated.get(language+'|'+a.id);if(cached)apply(cached);else if(sourceLanguage(a)===language)apply({title:a.title,abstract:a.abstract,status:'same'});
-  return {card,apply,article:a};
+  return {card,article:a};
 }
 function render(reset=true){
   if(reset){controller?.abort();controller=new AbortController()}else{controller?.abort();controller=new AbortController()}
@@ -107,28 +104,6 @@ function render(reset=true){
   $('noArticles').style.display=list.length||loading?'none':'block';
   $('loadMore').hidden=list.length<=displayCount;
   const cards=list.slice(0,displayCount).map(a=>card(a,version));for(const c of cards)grid.append(c.card);updateStatus();
-  translationObserver?.disconnect();
-  const pending=new Set(), attempted=new Set();
-  const limit=(navigator.hardwareConcurrency||2)>=6?2:1;
-  function pump(){
-    if(signal.aborted||document.hidden)return;
-    while(activeTranslations<limit&&pending.size){
-      const next=[...pending].sort((a,b)=>Math.abs(a.card.getBoundingClientRect().top)-Math.abs(b.card.getBoundingClientRect().top))[0];
-      pending.delete(next);const a=next.article,k=lang+'|'+a.id;
-      if(attempted.has(k)||translated.has(k))continue;
-      attempted.add(k);activeTranslations++;
-      (async()=>{let v;try{v=await translateArticle(a,lang,{signal})}catch{v={title:a.title,abstract:a.abstract,status:'unavailable'}}
-        if(v.status!=='unavailable')translated.set(k,v);
-        if(!signal.aborted)next.apply(v);
-      })().finally(()=>{activeTranslations--;wakeTranslation()});
-    }
-  }
-  wakeTranslation=pump;
-  if('IntersectionObserver' in window){
-    const byNode=new Map(cards.map(c=>[c.card,c]));
-    translationObserver=new IntersectionObserver(entries=>{for(const e of entries){const c=byNode.get(e.target);if(e.isIntersecting)pending.add(c);else pending.delete(c)}pump()},{rootMargin:'250px'});
-    for(const c of cards)translationObserver.observe(c.card);
-  }else{for(const c of cards.slice(0,8))pending.add(c);pump()}
 
 }
 const jerusalemDay=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jerusalem',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
@@ -160,13 +135,13 @@ async function init(){
   $('languageSelect').onchange=e=>{language=e.target.value;setSetting('language',language);displayCount=60;updateUI();translationRetry()};
   $('searchInput').oninput=e=>{search=e.target.value;$('clearSearchBtn').style.display=search?'flex':'none';displayCount=60;render()};
   $('searchBtn').onclick=()=>render();$('clearSearchBtn').onclick=()=>{$('searchInput').value='';search='';$('clearSearchBtn').style.display='none';render()};
-  $('refreshBtn').onclick=()=>refresh(true);$('loadMore').onclick=()=>{displayCount+=60;render()};
-  if('IntersectionObserver' in window){const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)&&!$('loadMore').hidden){displayCount+=60;render()}},{rootMargin:'180px'});observer.observe($('loadMore'))}$('enableTranslation').onclick=async()=>{try{if(language!=='en'&&globalThis.Translator)await activateTranslation('en',language)}catch{}translationRetry()};
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)wakeTranslation()});
+  if($('refreshBtn'))$('refreshBtn').hidden=true;$('loadMore').onclick=()=>{displayCount+=60;render()};
+  if('IntersectionObserver' in window){const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)&&!$('loadMore').hidden){displayCount+=60;render()}},{rootMargin:'180px'});observer.observe($('loadMore'))}if($('enableTranslation'))$('enableTranslation').hidden=true;
+  
   $('exportBookmarks').onclick=()=>{const b=new Blob([JSON.stringify({schema:1,bookmarks},null,2)],{type:'application/json'});const a=el('a');a.href=URL.createObjectURL(b);a.download='daily-science-bookmarks.json';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)};
   $('importBookmarks').onclick=()=>$('bookmarkInput').click();
   $('bookmarkInput').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{if(f.size>50*1024*1024)throw Error('File too large');await importBookmarks(JSON.parse(await f.text()));await loadBookmarks();render()}catch(err){notice(t('storageError')+': '+err.message)}finally{e.target.value=''}};
   window.addEventListener('focus',async()=>{await loadBookmarks();render()});
-  if(page==='bookmarks'){$('loading').style.display='none';$('bookmarkTools').hidden=false;$('refreshBtn').hidden=true;render()}else{$('bookmarkTools').hidden=true;await refresh()}
+  if(page==='bookmarks'){$('loading').style.display='none';$('bookmarkTools').hidden=false;if($('refreshBtn'))$('refreshBtn').hidden=true;render()}else{$('bookmarkTools').hidden=true;await refresh()}
 }
 document.addEventListener('DOMContentLoaded',init,{once:true});
