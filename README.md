@@ -1,10 +1,68 @@
-# DailyScienceDigest 3.0
+# DailyScienceDigest
 
-Обновлённая версия исходного проекта [DaAnLeIg/DailyScienceDigest](https://github.com/DaAnLeIg/DailyScienceDigest) (исходный коммит `f54f73781a96f589691b36d5af5df1ad1103511e`). Сохранены исходная цветовая гамма, типографика, сетка карточек, шапка, меню категорий, поиск и выбор языка. Добавлены только необходимые элементы управления.
+**A free science digest for curious readers, students and professionals.**
 
-## Быстрый запуск на Windows / Linux / macOS
+[**Open DailyScienceDigest**](https://daanleig.github.io/DailyScienceDigest/) · [Report a problem or suggest an improvement](https://github.com/DaAnLeIg/DailyScienceDigest/issues)
 
-Требуется Node.js 20+ (рекомендуется 22). Открой терминал в папке проекта:
+Explore a rolling seven-day selection of research publications, follow links to the originals and save useful articles for later. The app runs in a browser on a phone, tablet or computer and does not require an account.
+
+## Explore five fields
+
+| Section | Examples |
+| --- | --- |
+| Medicine | Healthcare, nursing, pharmacology, physiotherapy, biology, genetics and directly related interdisciplinary research |
+| Exact sciences | Mathematics, physics, chemistry, computer science and engineering |
+| Humanities | History, philosophy, linguistics, education and related fields |
+| Agriculture | Crops, soil, livestock and agricultural research |
+| Oceanology | Marine science, ocean processes and marine ecosystems |
+
+Choose a section and its subcategories, search the current digest, and open a publication at its original source. Your last section and subcategory choices are remembered in the same browser.
+
+## What the current version provides
+
+- **Research from the last seven days.** The feed uses a rolling 168-hour publication window. The collection job is scheduled for midnight in `Asia/Jerusalem`; publication follows collection and may be delayed by GitHub Actions or source availability.
+- **Original publication links.** Open-access availability is checked against source metadata. Abstracts appear when available and compatible reuse rights are identified.
+- **Bookmarks.** Save a card and return to it from the Bookmarks page. Bookmarks have no automatic expiration. JSON export and import are available.
+- **13 interface languages:** English, Chinese, Spanish, French, Portuguese, German, Hebrew, Russian, Japanese, Korean, Italian, Turkish and Arabic.
+- **Source-language article text.** Article titles and abstracts are displayed as received. Automatic article translation and translation-model downloads are disabled.
+- **A free browser app.** No registration, paid API or subscription is required to read the published digest.
+
+Bookmarks and preferences are stored locally in your browser, with no cross-device synchronization. Clearing site data or browser storage can remove them; use bookmark export to keep an independent copy.
+
+This is a discovery tool, not a complete literature search or a clinical decision service. Coverage depends on indexing delays, source limits and available metadata. Preprints and known retractions are marked when the source provides that information.
+
+## Sources
+
+| Source | Role |
+| --- | --- |
+| [PubMed](https://pubmed.ncbi.nlm.nih.gov/) | Medical publication discovery and identifiers |
+| [Europe PMC](https://europepmc.org/) | Biomedical metadata, publication dates and open-access information |
+| [OpenAlex](https://openalex.org/) | Interdisciplinary discovery and metadata |
+| [Crossref](https://www.crossref.org/) | DOI metadata, dates and licenses |
+| [DOAJ](https://doaj.org/) | Open-access journals and article records |
+| [bioRxiv](https://www.biorxiv.org/) and [medRxiv](https://www.medrxiv.org/) | Research preprints |
+| [arXiv](https://arxiv.org/) | Scientific and technical preprints |
+| [Unpaywall](https://unpaywall.org/) | Additional open-access checks when configured |
+| [ClinicalTrials.gov](https://clinicaltrials.gov/) | Checks of trial identifiers present in publication records |
+| [PEDro](https://pedro.org.au/) | A link to the specialist physiotherapy search; optional authorized data import |
+
+Availability and coverage vary by source. The digest reports incomplete coverage rather than inventing missing publications or abstracts.
+
+## По-русски
+
+**DailyScienceDigest — бесплатный научный дайджест в браузере.**
+
+[Открыть приложение](https://daanleig.github.io/DailyScienceDigest/)
+
+Подборка исследований за последние семь дней по пяти направлениям: медицина, точные науки, гуманитарные науки, сельское хозяйство и океанология. В карточках доступны сведения о публикациях, аннотации при наличии, ссылки на оригиналы и сохранение в закладки.
+
+Интерфейс поддерживает 13 языков, включая русский и иврит. Заголовки и аннотации остаются на языке исходных данных. Автоматический перевод отключён. Регистрация не нужна.
+
+Закладки хранятся на твоём устройстве в данных браузера. Автоматического срока удаления нет; для независимой копии используй экспорт на странице закладок.
+
+## Run locally
+
+Node.js 22 is used by the publication workflow.
 
 ```bash
 npm ci
@@ -12,7 +70,7 @@ npm test
 npm run dev
 ```
 
-Открой `http://localhost:5173/`. Открытие файла через `file://` не поддерживается: ES-модули и запрос JSON требуют HTTP. В архив включён реальный снимок данных от 20.12.2026. Чтобы обновить его:
+Open `http://localhost:5173/`. ES modules and the JSON snapshot require HTTP; opening the HTML file directly with `file://` is unsupported.
 
 ```bash
 npm run collect
@@ -20,52 +78,20 @@ npm run build
 npm run preview
 ```
 
-`dist/` — самостоятельный статический сайт без Node.js на стороне пользователя. `npm run collect` выполняет сетевые запросы; для обычного просмотра снимка внешние научные API не вызываются.
+`npm run collect` makes network requests to scientific sources. The published app reads the existing `data.json` snapshot. `dist/` is the static site produced by the build.
 
-## Функции
+## Implementation and maintenance
 
-- Скользящее окно 168 часов от текущего момента по дате первой публикации; неполные даты (год/месяц) сами по себе не проходят фильтр. При точности до дня используется начало дня UTC, поэтому крайний день включается консервативно.
-- Медицина, здравоохранение, сестринское дело, фармакология, физиотерапия, биология, генетика, генная инженерия, альтернативная и комплементарная медицина. Биотехнологии, медицинская робототехника, медицинский ИИ и биоинформатика — с проверкой тематической связи. Категории могут пересекаться. Классификация основана на поисковых запросах, метаданных и правилах, не на ручной экспертизе.
-- Удаление дублей по DOI, PMID, PMCID и нормализованному названию; разные DOI не склеиваются только из-за одного названия. Препринты и известные ретракции помечаются; маркировка зависит от исходных метаданных.
-- Открытый доступ (OA) проверяется по метаданным источников; оригинал статьи доступен по ссылке. Отдельная ссылка на OA-копию при наличии. Аннотации воспроизводятся и переводятся только при выявлении совместимой лицензии (CC BY, CC BY-SA, CC0). В иных случаях карточка содержит метаданные и ссылку, а не выдуманное резюме. Это не полнотекстовый перевод статьи.
-- 13 языков интерфейса и целевой язык машинного перевода. Автоматический перевод всех карточек в очереди, включая пока не показанные; видимые карточки получают приоритет. Переводы кешируются по содержимому. **Для гарантированного перевода на каждом устройстве нужен настроенный сервис с поддержкой нужных языковых пар или заранее переведённый снимок**. Без него используются доступные встроенные возможности Chromium; невозможность перевода помечается, сохраняется оригинал. Подробнее в `API_SETUP.md`.
-- Иконка закладки в карточке; страница Bookmarks в меню, иконка корзины для удаления. IndexedDB без срока автоматического удаления; между устройствами данные не синхронизируются. Очистка данных сайта, приватный режим, удаление браузера или вытеснение браузером могут уничтожить локальные данные. JSON-экспорт/импорт для резервных копий.
-- Фильтры, поиск, приоритет от новых к старым, ленивое отображение по 60 записей, кеш снимка на случай перебоев. При недоступности источников отображается статус неполного покрытия, никаких выдуманных публикаций.
+- `src/sources.mjs`: publication collection and source status.
+- `src/digest-core.mjs`: date filtering, categories, normalization and deduplication.
+- `src/storage.mjs`: local cache and bookmark storage.
+- `src/i18n.mjs`: interface translations.
+- `script.js`: the current browser interface.
+- `scripts/collect.mjs`: daily snapshot generation.
+- `.github/workflows/digest-pages.yml`: collection, checks and GitHub Pages publication.
 
-## Источники
+The experimental `src/translation.mjs` file remains in the repository but is not imported by the current application. Older technical documents may describe experimental translation features that are disabled in this release.
 
-| Источник | Роль |
-|---|---|
-| [PubMed](https://pubmed.ncbi.nlm.nih.gov/) | Поиск медицинских публикаций по PMID, обогащение через Europe PMC |
-| [Europe PMC](https://europepmc.org/) | Даты, метаданные, OA, тип публикации |
-| [OpenAlex](https://openalex.org/) | Междисциплинарные публикации, DOI, OA, тематики |
-| [Crossref](https://www.crossref.org/) | DOI, даты, метаданные и лицензии |
-| [DOAJ](https://doaj.org/) | Открытые журналы и статьи; при неполной дате — обогащение DOI |
-| [bioRxiv](https://www.biorxiv.org/), [medRxiv](https://www.medrxiv.org/) | Новые препринты, первая версия |
-| [arXiv](https://arxiv.org/) | Биология и медицинские технические исследования |
-| [Unpaywall](https://unpaywall.org/) | Уточнение OA по DOI; требуется контактный email |
-| [PEDro](https://pedro.org.au/) | Ссылка на профильный поиск; импорт разрешённого JSON-экспорта при наличии |
-| [ClinicalTrials.gov](https://clinicaltrials.gov/) | Проверка NCT-идентификаторов, не самостоятельные научные статьи |
+The user-tested application snapshot is preserved at [`backup/stable-no-translation-2026-12-24`](https://github.com/DaAnLeIg/DailyScienceDigest/tree/backup/stable-no-translation-2026-12-24), commit `4c1b882e1a1ec68c508d1489a4c8cf375700d4c7`.
 
-Абсолютная полнота всех мировых публикаций невозможна: индексация запаздывает, источники применяют лимиты и возвращают неполные данные. Статусы хранятся в `data.json`, подробности в подсказке над лентой.
-
-## Архитектура
-
-```text
-Сбор источников -> нормализация / даты / категории -> DOI-дедупликация
-               -> подтверждение OA и NCT -> data.json
-               -> опциональный предварительный перевод -> GitHub Pages
-Браузер -> фильтры / перевод -> карточки -> IndexedDB (кеш и закладки)
-```
-
-Основные файлы: `src/sources.mjs`, `src/digest-core.mjs`, `src/translation.mjs`, `src/storage.mjs`, `script.js`, `scripts/collect.mjs`, `.github/workflows/digest-pages.yml`. Публичная конфигурация `config.js` не содержит секретов.
-
-## Документация и проверка
-
-- `AUDIT.md` — результаты аудита, живого сбора и ограничения.
-- `API_SETUP.md` — подключение внешних источников и переводчика.
-- `DEPLOYMENT.md` — публикация в GitHub Pages.
-- `QUICK_START.md` — короткая инструкция.
-- `npm test` — автоматизированные модульные тесты.
-- `npm run check` — синтаксис и тесты.
-- `tests/browser-smoke.cjs` — воспроизводимая проверка интерфейса с Playwright (опционально, см. аудит).
+The repository is public. Publication metadata and abstracts retain their original source rights.
