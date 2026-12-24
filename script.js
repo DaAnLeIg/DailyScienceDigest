@@ -1,11 +1,11 @@
 import {CATEGORY_IDS,SECTIONS,SECTION_IDS,sanitizeSection,sanitizeSubcategories,sectionMatches,LANGUAGES,inWindow,urlSafe,doiURL,normalizedTitle} from './src/digest-core.mjs';
 import {translateUI} from './src/i18n.mjs';
 import {get,put,getAll,saveBookmark,remove,importBookmarks,bookmarkMatches} from './src/storage.mjs';
-import {translateArticle,sourceLanguage} from './src/translation.mjs';
+import {translateArticle,sourceLanguage,activateTranslation} from './src/translation.mjs';
 
 const $=id=>document.getElementById(id), cfg=window.APP_CONFIG||{}, page=document.body.dataset.page||'digest';
 let language='en',section='medicine',filters={},categories=['all'],allSaved=false,articles=[],bookmarks=[],digest=null,displayCount=60,search='',renderId=0,controller=null,loading=false,bookmarkStorage=true,loadError=false;
-let translated=new Map();
+let translated=new Map(), translationObserver, activeTranslations=0, wakeTranslation=()=>{};
 const t=key=>translateUI(language,key);
 function getSetting(k){try{return localStorage.getItem('dailyScienceDigest_'+k)}catch{return null}}
 function setSetting(k,v){try{localStorage.setItem('dailyScienceDigest_'+k,v)}catch{}}
@@ -107,18 +107,29 @@ function render(reset=true){
   $('noArticles').style.display=list.length||loading?'none':'block';
   $('loadMore').hidden=list.length<=displayCount;
   const cards=list.slice(0,displayCount).map(a=>card(a,version));for(const c of cards)grid.append(c.card);updateStatus();
-  // Translate every article in the current digest/collection, not just the visible cards. Visible cards have priority.
-  const visible=new Map(cards.map(c=>[c.article.id,c.apply]));
-  const all=allSaved?bookmarks:(page==='bookmarks'?bookmarks:articles).filter(a=>sectionMatches(a,section));
-  const queue=[...new Map([...list.slice(0,displayCount),...all].map(a=>[a.id,a])).values()];
-  const missing=queue.filter(a=>!translated.has(lang+'|'+a.id));
-  let cursor=0;
-  async function work(){while(!signal.aborted&&cursor<missing.length){const a=missing[cursor++];if(sourceLanguage(a)===lang){const v={title:a.title,abstract:a.abstract,status:'same'};translated.set(lang+'|'+a.id,v);visible.get(a.id)?.(v);continue}
-    let v;try{v=await translateArticle(a,lang,{endpoint:cfg.TRANSLATION_ENDPOINT||'',signal})}catch{v={title:a.title,abstract:a.abstract,status:'unavailable'}}
-    if(signal.aborted)return; if(v.status!=='unavailable')translated.set(lang+'|'+a.id,v);visible.get(a.id)?.(v);
-  }}
-  // Limit native/API work and avoid a burst for large collections.
-  Promise.all([work(),work(),work()]).catch(()=>{});
+  translationObserver?.disconnect();
+  const pending=new Set(), attempted=new Set();
+  const limit=(navigator.hardwareConcurrency||2)>=6?2:1;
+  function pump(){
+    if(signal.aborted||document.hidden)return;
+    while(activeTranslations<limit&&pending.size){
+      const next=[...pending].sort((a,b)=>Math.abs(a.card.getBoundingClientRect().top)-Math.abs(b.card.getBoundingClientRect().top))[0];
+      pending.delete(next);const a=next.article,k=lang+'|'+a.id;
+      if(attempted.has(k)||translated.has(k))continue;
+      attempted.add(k);activeTranslations++;
+      (async()=>{let v;try{v=await translateArticle(a,lang,{signal})}catch{v={title:a.title,abstract:a.abstract,status:'unavailable'}}
+        if(v.status!=='unavailable')translated.set(k,v);
+        if(!signal.aborted)next.apply(v);
+      })().finally(()=>{activeTranslations--;wakeTranslation()});
+    }
+  }
+  wakeTranslation=pump;
+  if('IntersectionObserver' in window){
+    const byNode=new Map(cards.map(c=>[c.card,c]));
+    translationObserver=new IntersectionObserver(entries=>{for(const e of entries){const c=byNode.get(e.target);if(e.isIntersecting)pending.add(c);else pending.delete(c)}pump()},{rootMargin:'250px'});
+    for(const c of cards)translationObserver.observe(c.card);
+  }else{for(const c of cards.slice(0,8))pending.add(c);pump()}
+
 }
 const jerusalemDay=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jerusalem',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 async function refresh(force=false){
@@ -150,7 +161,8 @@ async function init(){
   $('searchInput').oninput=e=>{search=e.target.value;$('clearSearchBtn').style.display=search?'flex':'none';displayCount=60;render()};
   $('searchBtn').onclick=()=>render();$('clearSearchBtn').onclick=()=>{$('searchInput').value='';search='';$('clearSearchBtn').style.display='none';render()};
   $('refreshBtn').onclick=()=>refresh(true);$('loadMore').onclick=()=>{displayCount+=60;render()};
-  if('IntersectionObserver' in window){const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)&&!$('loadMore').hidden){displayCount+=60;render()}},{rootMargin:'180px'});observer.observe($('loadMore'))}$('enableTranslation').onclick=translationRetry;
+  if('IntersectionObserver' in window){const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)&&!$('loadMore').hidden){displayCount+=60;render()}},{rootMargin:'180px'});observer.observe($('loadMore'))}$('enableTranslation').onclick=async()=>{try{if(language!=='en'&&globalThis.Translator)await activateTranslation('en',language)}catch{}translationRetry()};
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)wakeTranslation()});
   $('exportBookmarks').onclick=()=>{const b=new Blob([JSON.stringify({schema:1,bookmarks},null,2)],{type:'application/json'});const a=el('a');a.href=URL.createObjectURL(b);a.download='daily-science-bookmarks.json';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)};
   $('importBookmarks').onclick=()=>$('bookmarkInput').click();
   $('bookmarkInput').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{if(f.size>50*1024*1024)throw Error('File too large');await importBookmarks(JSON.parse(await f.text()));await loadBookmarks();render()}catch(err){notice(t('storageError')+': '+err.message)}finally{e.target.value=''}};
