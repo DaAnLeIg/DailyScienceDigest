@@ -14,9 +14,9 @@ async function key(a,lang){
   if(globalThis.crypto?.subtle){const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(content));return 'v1:'+Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('')}
   return 'v1:'+content;
 }
-async function nativeTranslator(s,t){
+export async function nativeTranslator(s,t){
   if(!globalThis.Translator||s==='auto')throw Error('Native translation unavailable');
-  const sourceLanguage=s==='zh'?'zh-Hans':s,targetLanguage=t==='zh'?'zh-Hans':t,k=sourceLanguage+':'+targetLanguage;
+  const sourceLanguage=s,targetLanguage=t,k=sourceLanguage+':'+targetLanguage;
   if(!translators.has(k))translators.set(k,(async()=>{
     const options={sourceLanguage,targetLanguage};
     if(await Translator.availability(options)==='unavailable')throw Error('Language pair unavailable');
@@ -24,14 +24,7 @@ async function nativeTranslator(s,t){
   })().catch(e=>{translators.delete(k);throw e}));
   return translators.get(k);
 }
-async function remote(a,lang,endpoint,signal){
-  const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q:[a.title,a.abstract].filter(Boolean),source:sourceLanguage(a),target:lang==='zh'?'zh':lang,format:'text'}),signal:signal?AbortSignal.any([signal,AbortSignal.timeout(25000)]):AbortSignal.timeout(25000)});
-  if(!response.ok)throw Error('Translation HTTP '+response.status);
-  const data=await response.json(),v=data.translatedText;
-  if(!Array.isArray(v)||typeof v[0]!=='string'||(a.abstract&&typeof v[1]!=='string'))throw Error('Invalid translation response');
-  return {title:v[0],abstract:a.abstract?v[1]:''};
-}
-export async function translateArticle(a,lang,{endpoint='',signal}={}){
+export async function translateArticle(a,lang,{signal}={}){
   const from=sourceLanguage(a);if(signal?.aborted)throw Error('Translation cancelled');if(from===lang)return {title:a.title,abstract:a.abstract,status:'same'};
   const pre=a.translations?.[lang];if(valid(pre))return {...pre,status:'translated'};
   const k=await key(a,lang);let cached;try{cached=await get('translations',k)}catch{}
@@ -42,7 +35,6 @@ export async function translateArticle(a,lang,{endpoint='',signal}={}){
       const detector=await LanguageDetector.create();try{const detected=await detector.detect(a.title+' '+a.abstract.slice(0,300));const langGuess=detected[0]?.detectedLanguage?.split('-')[0];if(langGuess===lang&&detected[0].confidence>.7)return {title:a.title,abstract:a.abstract,status:'same'};if(langGuess&&detected[0].confidence>.7){const translator=await nativeTranslator(langGuess,lang);out={title:await translator.translate(a.title),abstract:a.abstract?await translator.translate(a.abstract):''}}}finally{detector.destroy?.()}
     }else{const translator=await nativeTranslator(from,lang);out={title:await translator.translate(a.title),abstract:a.abstract?await translator.translate(a.abstract):''}}
   }catch{}
-  if(!valid(out)&&endpoint&&!signal?.aborted)try{out=await remote(a,lang,endpoint,signal)}catch{}
   if(!valid(out))return {title:a.title,abstract:a.abstract,status:'unavailable'};
   if(!signal?.aborted)try{await put('translations',k,out)}catch{}
   return {...out,status:'translated'};
