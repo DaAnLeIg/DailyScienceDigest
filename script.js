@@ -1,6 +1,6 @@
 import {CATEGORY_IDS,SECTIONS,SECTION_IDS,sanitizeSection,sanitizeSubcategories,sectionMatches,LANGUAGES,inWindow,urlSafe,doiURL,normalizedTitle} from './src/digest-core.mjs';
 import {translateUI} from './src/i18n.mjs';
-import {get,put,getAll,saveBookmark,remove,importBookmarks,bookmarkMatches} from './src/storage.mjs';
+import {currentSnapshot,get,put,getAll,saveBookmark,remove,importBookmarks,bookmarkMatches} from './src/storage.mjs';
 
 const $=id=>document.getElementById(id), cfg=window.APP_CONFIG||{}, page=document.body.dataset.page||'digest';
 let language='en',section='medicine',filters={},categories=['all'],allSaved=false,articles=[],bookmarks=[],digest=null,displayCount=60,search='',renderId=0,controller=null,loading=false,bookmarkStorage=true,loadError=false;
@@ -106,23 +106,26 @@ function render(reset=true){
   const cards=list.slice(0,displayCount).map(a=>card(a,version));for(const c of cards)grid.append(c.card);updateStatus();
 
 }
-const jerusalemDay=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jerusalem',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+let lastSnapshotRequest=0;
 async function refresh(force=false){
   if(page==='bookmarks')return;
   if(loading)return;loading=true;$('loading').style.display='flex';$('error').style.display='none';
   try{
     let cached;try{cached=await get('cache','digest-v3')}catch{}
     if(cached?.schema===3&&Array.isArray(cached.articles)){digest=cached;articles=cached.articles.filter(validRecord).filter(a=>inWindow(a.date));render()}
-    if(!force&&cached?.success&&cached.generatedAt&&getSetting('snapshotCheckedDay')===jerusalemDay()&&articles.length)return;
+    if(!force&&currentSnapshot(cached)&&articles.length)return;
+    lastSnapshotRequest=Date.now();
     const response=await fetch(cfg.DIGEST_URL||'./data.json',{cache:'no-cache',signal:AbortSignal.timeout(20000)});
     if(!response.ok)throw Error('HTTP '+response.status);
     const fresh=await response.json();
     if(fresh.schema!==3||!Array.isArray(fresh.articles))throw Error('Unsupported digest format');
     if(!fresh.success)throw Error('No successful data sources');
+    if(!Number.isFinite(Date.parse(fresh.generatedAt)))throw Error('Invalid publication timestamp');
+    if(cached?.success&&articles.length&&Date.parse(fresh.generatedAt)<Date.parse(cached.generatedAt))return;
     const incoming=fresh.articles.filter(validRecord).filter(a=>inWindow(a.date));
     // Do not silently hide previously verified, still current records after partial source outages.
     if(fresh.partial&&articles.length){const index=new Map(articles.map(x=>[x.id,x]));for(const a of incoming)index.set(a.id,a);articles=[...index.values()].sort((a,b)=>Date.parse(b.date)-Date.parse(a.date))}else articles=incoming;
-    digest={...fresh,articles};setSetting('snapshotCheckedDay',jerusalemDay());translated.clear();loadError=false;try{await put('cache','digest-v3',digest)}catch{}
+    digest={...fresh,articles};translated.clear();loadError=false;try{await put('cache','digest-v3',digest)}catch{}
   }catch(e){loadError=true;if(!articles.length){$('error').style.display='block';$('errorText').textContent=t('partialCoverage')+'; '+t('noCurrent')}}
   finally{loading=false;$('loading').style.display='none';render()}
 }
@@ -141,7 +144,10 @@ async function init(){
   $('exportBookmarks').onclick=()=>{const b=new Blob([JSON.stringify({schema:1,bookmarks},null,2)],{type:'application/json'});const a=el('a');a.href=URL.createObjectURL(b);a.download='daily-science-bookmarks.json';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)};
   $('importBookmarks').onclick=()=>$('bookmarkInput').click();
   $('bookmarkInput').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{if(f.size>50*1024*1024)throw Error('File too large');await importBookmarks(JSON.parse(await f.text()));await loadBookmarks();render()}catch(err){notice(t('storageError')+': '+err.message)}finally{e.target.value=''}};
-  window.addEventListener('focus',async()=>{await loadBookmarks();render()});
+  window.addEventListener('focus',async()=>{
+    await loadBookmarks();render();
+    if(page!=='bookmarks'&&!currentSnapshot(digest)&&Date.now()-lastSnapshotRequest>=300000)await refresh();
+  });
   if(page==='bookmarks'){$('loading').style.display='none';$('bookmarkTools').hidden=false;if($('refreshBtn'))$('refreshBtn').hidden=true;render()}else{$('bookmarkTools').hidden=true;await refresh()}
 }
 document.addEventListener('DOMContentLoaded',init,{once:true});

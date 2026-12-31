@@ -35,3 +35,11 @@ export async function importBookmarks(value){
     tx.oncomplete=()=>res(clean.length);tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error||Error('Import aborted'));
   });
 }
+
+const jerusalemDate=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jerusalem',year:'numeric',month:'2-digit',day:'2-digit'});
+// A successful HTTP request after midnight may still return yesterday's publication.
+export function currentSnapshot(snapshot,now=Date.now()){
+  const generated=Date.parse(snapshot?.generatedAt);
+  return snapshot?.schema===3 && snapshot.success===true && Array.isArray(snapshot.articles) &&
+    Number.isFinite(generated) && generated<=now && jerusalemDate.format(generated)===jerusalemDate.format(now);
+}
