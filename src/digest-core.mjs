@@ -60,12 +60,34 @@ const MORE_CATEGORIES = {
   coastalScience: /\b(coastal science|coastal engineering|coastal erosion|coastal ecosystem\w*|coastal oceanography|estuaries|estuarine|coastal management|tidal dynamics)\b|прибрежн[а-я]+ зон|海岸科学|מדעי החוף/iu
 };
 Object.assign(CATEGORIES,MORE_CATEGORIES);
+const vetTopics = {
+  vetGeneral: /\bveterinar\w*|\bvétérinair|\bveterinári|ветеринар|וטרינר|兽医|獸醫|獣医|수의학|بيطر/iu,
+  vetPets: /\b(?:dogs?|cats?|canine|feline|pupp(?:y|ies)|kittens?|companion animals?|pets?)\b|собак|кошек|кошк|כלבים|חתולים|犬|猫/iu,
+  vetLivestock: /\b(?:livestock|cattle|cows?|bovine|calves|sheep|ovine|goats?|caprine|pigs?|swine|porcine|poultry|chickens?|broilers?|ruminants?)\b|скота|коров|свиней|овец|птицевод|בקר|家畜|家禽/iu,
+  vetEquine: /\b(?:equine|horses?|foals?|mares?|ponies|donkeys?)\b|лошад|סוסים/iu,
+  vetInfections: /\b(?:infect\w*|zoono\w*|parasit\w*|viral|virus\w*|bacterial|rabies|vaccin\w*|outbreaks?|parvovirus|distemper|brucellosis|avian influenza|african swine fever|foot.and.mouth disease)\b|инфекц|зооноз|паразит|заразн|זיהו[םמ]|感染/iu
+};
+const animalCare = /\b(?:animal (?:health|diseases?|hospital|clinics?)|herd health|poultry medicine|small animal practice|avian influenza|african swine fever|foot.and.mouth disease)\b|здоровь[ея] животных|болезни животных|בריאות בעלי חיים|动物医学/iu;
+const clinical = /\b(?:disease\w*|disorders?|syndrome|diagnos\w*|treat\w*|therap\w*|surg\w*|clinical|health|injur\w*|fractures?|tumou?rs?|cancer|lymphoma|mastitis|lameness|colic|pain|arthritis|dermatitis|cardiomyopathy|leukemia|ana?esthesia|mortality|patholog\w*|veterinar\w*)\b|лечени|заболеван|болезн|диагностик|мастит|מחלה|טיפול|疾病/iu;
+export function veterinaryCategories(a){
+  const title=String(a.title||'').replace(/\b(?:PET|CAT)\b/g,'');
+  const context=[title,a.source,a.classificationText].filter(Boolean).join(' ');
+  const direct=vetTopics.vetGeneral.test(context)||animalCare.test(context);
+  const species=['vetPets','vetLivestock','vetEquine'].filter(k=>vetTopics[k].test(direct?context:title));
+  if(!direct && (!species.length || !(clinical.test(title)||vetTopics.vetInfections.test(title))))return [];
+  if(!direct && /\b(?:animal model|murine model|mouse model|rat model|human patients?|dog bites? in children|canine teeth|canine impaction|PET scan)\b/i.test(title))return [];
+  const tags=direct?['vetGeneral',...species]:species;
+  if(vetTopics.vetInfections.test(context))tags.push('vetInfections');
+  return tags;
+}
+Object.assign(CATEGORIES,vetTopics);
 export const SECTIONS = Object.freeze({
   medicine: MEDICAL_IDS,
   exact: ['mathematics','physics','chemistry','astronomy','computerScience','engineering','materialsScience','earthScience','statistics','artificialIntelligence','robotics'],
   humanities: ['history','philosophy','linguistics','literatureArts','archaeology','sociology','psychology','education','economics','politicsLaw','anthropology'],
   agriculture: ['agronomy','cropScience','animalHusbandry','soilScience','forestry','agriculturalEngineering','foodScience','plantProtection','sustainableAgriculture'],
-  oceanology: ['physicalOceanography','chemicalOceanography','marineBiology','marineGeology','marineEcology','oceanClimate','fisheries','marineEngineering','coastalScience']
+  oceanology: ['physicalOceanography','chemicalOceanography','marineBiology','marineGeology','marineEcology','oceanClimate','fisheries','marineEngineering','coastalScience'],
+  veterinary: Object.keys(vetTopics)
 });
 export const SECTION_IDS = Object.keys(SECTIONS);
 export const CATEGORY_IDS = Object.keys(CATEGORIES);
@@ -82,10 +104,10 @@ export function sectionMatches(a,section,values=['all']){
 const inter = ['medicalRobotics','medicalAI'];
 export function classify(a) {
   const txt = [a.title,a.abstract,a.classificationText,a.source].filter(Boolean).join(' ');
-  const matches = CATEGORY_IDS.filter(k=>!inter.includes(k) && CATEGORIES[k].test(txt));
+  const matches = CATEGORY_IDS.filter(k=>!Object.hasOwn(vetTopics,k) && !inter.includes(k) && CATEGORIES[k].test(txt));
   // AI and general-purpose robotics alone are not biomedical subjects.
   if (matches.some(k=>MEDICAL_IDS.includes(k))) for (const k of inter) if(CATEGORIES[k].test(txt)) matches.push(k);
-  return matches;
+  return matches.concat(veterinaryCategories(a));
 }
 export function plain(v) {
   if(typeof v !== 'string')return '';

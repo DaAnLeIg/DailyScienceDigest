@@ -113,7 +113,7 @@ async function refresh(force=false){
   try{
     let cached;try{cached=await get('cache','digest-v3')}catch{}
     if(cached?.schema===3&&Array.isArray(cached.articles)){digest=cached;articles=cached.articles.filter(validRecord).filter(a=>inWindow(a.date));render()}
-    if(!force&&currentSnapshot(cached)&&articles.length)return;
+    if(!force&&cached?.veterinaryIndexed&&currentSnapshot(cached)&&articles.length)return;
     lastSnapshotRequest=Date.now();
     const response=await fetch(cfg.DIGEST_URL||'./data.json',{cache:'no-cache',signal:AbortSignal.timeout(20000)});
     if(!response.ok)throw Error('HTTP '+response.status);

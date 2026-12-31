@@ -667,6 +667,7 @@ body {
 [data-section="humanities"] { --section-bg:#faf0fa; --section-tab:#eedcf2; }
 [data-section="agriculture"] { --section-bg:#fffbed; --section-tab:#fff0bc; }
 [data-section="oceanology"] { --section-bg:#edf7ff; --section-tab:#d7eafc; }
+[data-section="veterinary"] { --section-bg:#edf9f7; --section-tab:#caeee7; }
 [data-section="allSaved"] { --section-tab:#f1f3f5; }
 body[data-section], body[data-section] .header { background-color:var(--section-bg,#f9fafb); }
 .section-link { background-color:var(--section-tab,#f1f3f5); }
@@ -688,7 +689,7 @@ body[data-page] .search-box{order:3;width:auto;max-width:none;margin:14px 16px 0
 body[data-page] .search-input{min-width:0;width:100%;min-height:48px}
 body[data-page] .section-nav{order:4;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 16px}
 body[data-page] .section-link{min-height:48px;padding:12px 8px;font-size:clamp(13px,1.7vw,18px);border-radius:9px}
-body[data-page] .section-link[data-section="oceanology"],body[data-page] .section-link[data-section="allSaved"]{grid-column:1/-1}
+body[data-page] .section-link[data-section="allSaved"]{grid-column:1/-1}
 body[data-page] .category-filter{order:5;margin:0 16px 8px}
 body[data-page] #categoryBtn{width:100%;min-height:44px;justify-content:flex-start;font-size:15px;gap:4px}
 body[data-page] #categoryBtn .icon{margin-inline-start:auto}

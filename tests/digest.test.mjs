@@ -28,11 +28,28 @@ test('arXiv biomedical Atom parsing and date preserved',async()=>{const d=await 
 test('ClinicalTrials verifies identifiers only and respects budget',async()=>{let calls=0;const records=[{trialIds:['NCT00000001','NCT00000002','NCT00000003']}];await verifyTrials(records,{trialLimit:1,noDelay:true,fetch:async url=>{calls++;return Response.json({protocolSection:{identificationModule:{nctId:url.split('/').pop()}}})}});assert.equal(calls,1);assert.deepEqual(records[0].verifiedTrials,['NCT00000001'])});
 test('Worker missing bindings fail gracefully and translation proxy disabled by default',async()=>{let r=await worker.fetch(new Request('https://example.org/api/digest.json'),{});assert.equal(r.status,503);r=await worker.fetch(new Request('https://example.org/api/translate',{method:'POST',headers:{origin:'https://example.org'}}),{LIBRETRANSLATE_URL:'https://example.org/translate',ALLOWED_ORIGIN:'https://example.org'});assert.equal(r.status,503)});
 
-test('five distinct sections, medical robotics gate and cross-disciplinary membership',()=>{
+test('six distinct sections, medical robotics gate and cross-disciplinary membership',()=>{
   for(const [title,section,key] of [['Quantum optics of photons','exact','physics'],['Historical research on the Roman Empire','humanities','history'],['Crop breeding and soil fertility','agriculture','cropScience'],['Marine ecology and coral reefs','oceanology','marineEcology'],['Clinical nursing practice','medicine','nursing']]){
     const a={categories:classify({title})};assert(a.categories.includes(key),title);assert(sectionMatches(a,section,[key]),title);
   }
   const a={categories:classify({title:'Marine biology and ocean acidification'})};assert(sectionMatches(a,'medicine'));assert(sectionMatches(a,'oceanology'));
   assert.equal(sanitizeSection('wrong'),'medicine');assert.deepEqual(sanitizeSubcategories('exact',['physics','nursing','physics']),['physics']);assert.deepEqual(sanitizeSubcategories('agriculture',['physics']),['all']);
   for(const lang of ['en','zh','es','fr','pt','de','he','ru','ja','ko','it','tr','ar']){assert.notEqual(translateUI(lang,'subcategories'),'subcategories');for(const section of SECTION_IDS){const key='section'+section[0].toUpperCase()+section.slice(1);assert.notEqual(translateUI(lang,key),key);for(const id of SECTIONS[section])assert.notEqual(translateUI(lang,id),id)}}
+});
+
+test('Veterinary filters require animal care context',()=>{
+  assert.equal(SECTION_IDS.length,6);
+  for(const [title,key] of [['Veterinary practice','vetGeneral'],['Feline lymphoma','vetPets'],['Treatment of mastitis in dairy cattle','vetLivestock'],['Equine colic','vetEquine'],['Лечение инфекций у собак','vetInfections'],['Avian influenza in poultry','vetInfections']]){
+    const a={categories:classify({title})};
+    assert(sectionMatches(a,'veterinary',[key]),title);
+  }
+  for(const title of ['Cattle feed efficiency','Canine impaction in orthodontics','PET imaging of cancer','Infection in human patients','Dog behavior and learning','Bird migration']){
+    assert(!sectionMatches({categories:classify({title})},'veterinary'),title);
+  }
+});
+test('Veterinary records survive bookmarking and section filtering',()=>{
+  const [record]=eligible([paper({title:'Feline parvovirus infection',source:'Veterinary Journal'})],now);
+  assert(sectionMatches(validateSaved(record),'veterinary',['vetPets']));
+  assert(!sectionMatches(record,'veterinary',['vetEquine']));
+  assert.deepEqual(sanitizeSubcategories('veterinary',['vetPets','nursing']),['vetPets']);
 });

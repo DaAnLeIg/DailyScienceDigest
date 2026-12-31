@@ -1053,6 +1053,12 @@ for(const lang of Object.keys(translations)){
 // Section navigation and subcategory names (same language order as LANGUAGES).
 const sectionLanguages=['en','zh','es','fr','pt','de','he','ru','ja','ko','it','tr','ar'];
 const sectionTexts={
+sectionVeterinary:'Veterinary medicine|兽医学|Veterinaria|Médecine vétérinaire|Medicina veterinária|Tiermedizin|רפואה וטרינרית|Ветеринария|獣医学|수의학|Veterinaria|Veterinerlik|الطب البيطري',
+vetGeneral:'General veterinary medicine|综合兽医学|Veterinaria general|Médecine vétérinaire générale|Veterinária geral|Allgemeine Tiermedizin|רפואה וטרינרית כללית|Общая ветеринария|一般獣医学|일반 수의학|Veterinaria generale|Genel veterinerlik|الطب البيطري العام',
+vetPets:'Companion animals|伴侣动物|Animales de compañía|Animaux de compagnie|Animais de companhia|Haustiere|חיות מחמד|Домашние питомцы|伴侶動物|반려동물|Animali da compagnia|Evcil hayvanlar|الحيوانات الأليفة',
+vetLivestock:'Livestock and poultry|畜禽|Ganado y aves de corral|Bétail et volailles|Pecuária e aves|Nutztiere und Geflügel|חיות משק ועופות|Сельскохозяйственные животные и птицы|家畜・家禽|가축 및 가금류|Bestiame e pollame|Çiftlik hayvanları ve kümes hayvanları|الماشية والدواجن',
+vetEquine:'Equine medicine|马病学|Medicina equina|Médecine équine|Medicina equina|Pferdemedizin|רפואת סוסים|Медицина лошадей|馬の獣医学|말 의학|Medicina equina|At hekimliği|طب الخيول',
+vetInfections:'Infections, parasites and zoonoses|感染、寄生虫与人畜共患病|Infecciones, parásitos y zoonosis|Infections, parasites et zoonoses|Infecções, parasitas e zoonoses|Infektionen, Parasiten und Zoonosen|זיהומים, טפילים ומחלות זואונוטיות|Инфекции, паразиты и зоонозы|感染症・寄生虫・人獣共通感染症|감염, 기생충 및 인수공통감염병|Infezioni, parassiti e zoonosi|Enfeksiyonlar, parazitler ve zoonozlar|العدوى والطفيليات والأمراض المشتركة',
 sectionMedicine:'Medicine|医学|Medicina|Médecine|Medicina|Medizin|רפואה|Медицина|医学|의학|Medicina|Tıp|الطب',
 sectionExact:'Exact sciences|精确科学|Ciencias exactas|Sciences exactes|Ciências exatas|Exakte Wissenschaften|מדעים מדויקים|Точные науки|精密科学|정밀과학|Scienze esatte|Kesin bilimler|العلوم الدقيقة',
 sectionHumanities:'Humanities|人文社会科学|Humanidades|Sciences humaines|Humanidades|Geisteswissenschaften|מדעי הרוח והחברה|Гуманитарные науки|人文・社会科学|인문사회과학|Scienze umane|Beşeri bilimler|العلوم الإنسانية',
