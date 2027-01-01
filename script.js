@@ -37,7 +37,21 @@ function sectionList(list){return allSaved?list:list.filter(a=>sectionMatches(a,
 const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e};
 function link(label,url){const a=el('a','',label);a.href=urlSafe(url)||'#';a.target='_blank';a.rel='noopener noreferrer';return a}
 function notice(text){const n=$('actionStatus');if(n)n.textContent=text}
+function publisherSettings(){
+  let box=$('publisherSettings');
+  if(!box){
+    box=el('details','mission');box.id='publisherSettings';
+    const summary=el('summary'),heading=el('strong'),note=el('p'),request=el('a');
+    summary.style.cursor='pointer';
+    request.href='https://github.com/DaAnLeIg/DailyScienceDigest/issues/new?template=source.yml';
+    request.target='_blank';request.rel='noopener noreferrer';
+    box.append(summary,heading,note,request);
+    document.querySelector('.footer-links').after(box);
+  }
+  ['digestSettings','suggestApi','apiReview','apiRequest'].forEach((key,i)=>box.children[i].textContent=t(key));
+}
 function updateUI(){
+  publisherSettings();
   document.documentElement.lang=language;document.documentElement.dir=['he','ar'].includes(language)?'rtl':'ltr';
   $('languageSelect').value=language;
   for(const [id,k] of Object.entries({siteTitle:'siteTitle',siteSubtitle:'siteSubtitle',categoriesText:'subcategories',loadingText:'loadingArticles',navDigest:'digest',navBookmarks:'bookmarks',exportBookmarks:'exportBookmarks',importBookmarks:'importBookmarks',refreshBtn:'refresh',enableTranslation:'enableTranslation',loadMore:'loadMore',researchNotice:'researchOnly'}))if($(id))$(id).textContent=t(k);

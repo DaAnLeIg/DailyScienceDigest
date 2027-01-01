@@ -165,10 +165,11 @@ export async function verifyTrials(records,ctx){
 export async function collect(opts={}){
   const now=opts.now??Date.now(),ctx={...opts,range:interval(now)};
   const adapters=opts.adapters||{'Europe PMC':europePMC,PubMed:pubMed,OpenAlex:openAlex,Crossref:crossref,DOAJ:doaj,bioRxiv:c=>rxiv('biorxiv',c),medRxiv:c=>rxiv('medrxiv',c),arXiv:arxiv};
+  Object.assign(adapters,opts.extraAdapters||{});
   if(opts.pedroRecords)adapters.PEDro=async()=>result(opts.pedroRecords.map(r=>({...r,provider:'PEDro'})),false,'Authorized export; no scraping.');
   const statuses={},raw=[];
   // Keep source failures independent; bounded pagination prevents unlimited consumption of API quotas.
-  await Promise.all(Object.entries(adapters).map(async ([name,fn])=>{try{const d=await fn(ctx);raw.push(...d.items);statuses[name]={state:d.partial?'partial':'ok',count:d.items.length,notes:d.notes||''}}catch(e){statuses[name]={state:'error',count:0,notes:String(e.message||e).slice(0,300)}}}));
+  await Promise.all(Object.entries(adapters).map(async ([name,fn])=>{try{const d=await fn(ctx);raw.push(...d.items);statuses[name]={state:d.partial?'partial':'ok',count:d.items.length,notes:d.notes||''}}catch(e){statuses[name]={state:'error',count:0,notes:/^HTTP [0-9]{3}$/.test(e?.message)?e.message:'Source request failed'}}}));
   let merged=deduplicate(raw.map(normalize).filter(Boolean));
   const unpay=opts.skipEnrichment?{items:merged,partial:true,notes:'Disabled for test'}:await enrichUnpaywall(merged,ctx);
   statuses.Unpaywall={state:unpay.partial?'partial':'ok',notes:unpay.notes};
