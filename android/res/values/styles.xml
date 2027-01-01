@@ -1,0 +1,10 @@
+<resources>
+  <style name="Digest" parent="android:style/Theme.Material.Light.NoActionBar">
+    <item name="android:windowLightStatusBar">true</item>
+    <item name="android:statusBarColor">#FFFFFF</item>
+    <item name="android:navigationBarColor">#FFFFFF</item>
+    <item name="android:windowLightNavigationBar">true</item>
+    <item name="android:colorAccent">#137866</item>
+  </style>
+  <color name="paper">#103755</color>
+</resources>
