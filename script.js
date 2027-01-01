@@ -40,15 +40,23 @@ function notice(text){const n=$('actionStatus');if(n)n.textContent=text}
 function publisherSettings(){
   let box=$('publisherSettings');
   if(!box){
-    box=el('details','mission');box.id='publisherSettings';
-    const summary=el('summary'),heading=el('strong'),note=el('p'),request=el('a');
-    summary.style.cursor='pointer';
+    box=el('details');box.id='publisherSettings';
+    const summary=el('summary',null,'⚙'),panel=el('div','settings-panel');
+    const proposal=el('details'),heading=el('summary'),note=el('p'),request=el('a');
     request.href='https://github.com/DaAnLeIg/DailyScienceDigest/issues/new?template=source.yml';
     request.target='_blank';request.rel='noopener noreferrer';
-    box.append(summary,heading,note,request);
-    document.querySelector('.footer-links').after(box);
+    proposal.append(heading,note,request);
+    for(const link of document.querySelectorAll('.footer-links a'))panel.append(link.cloneNode(true));
+    panel.append(proposal);box.append(summary,panel);
+    document.querySelector('.digest-nav').append(box,$('languageSelect'));
+    document.addEventListener('click',e=>{if(!box.contains(e.target))box.open=false});
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&box.open){box.open=false;summary.focus()}});
+    box.addEventListener('toggle',()=>{if(!box.open)proposal.open=false});
+    panel.addEventListener('click',e=>{if(e.target.closest('a'))box.open=false});
   }
-  ['digestSettings','suggestApi','apiReview','apiRequest'].forEach((key,i)=>box.children[i].textContent=t(key));
+  const icon=box.firstElementChild;
+  icon.title=t('digestSettings');icon.setAttribute('aria-label',icon.title);
+  ['suggestApi','apiReview','apiRequest'].forEach((key,i)=>box.querySelector('details').children[i].textContent=t(key));
 }
 function updateUI(){
   publisherSettings();
@@ -58,7 +66,7 @@ function updateUI(){
   $('searchInput').placeholder=t('searchArticles');
   document.querySelector('#error button').textContent=t('tryAgain');
   $('noArticles').querySelector('p').textContent=page==='bookmarks'?t('emptyBookmarks'):t('noCurrent');
-  for(const a of document.querySelectorAll('.footer-links a')){let key={'terms.html':'terms','policy.html':'privacyPolicy','about.html':'about'}[a.getAttribute('href')];if(key)a.textContent=t(key)}
+  for(const a of document.querySelectorAll('.footer-links a, .settings-panel > a')){let key={'terms.html':'terms','policy.html':'privacyPolicy','about.html':'about'}[a.getAttribute('href')];if(key)a.textContent=t(key)}
   if(page==='bookmarks')$('siteSubtitle').textContent=t('bookmarks');
   buildSections();buildCategories();
 }
