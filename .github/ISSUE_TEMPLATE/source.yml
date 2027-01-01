@@ -1,0 +1,51 @@
+name: Suggest a scientific publication API
+description: Request editorial and technical review of a publication source.
+title: "[Source review] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This request is public. Never include credentials, private URLs, access tokens or personal details.**
+        Provide public documentation only. Requests are reviewed by a person before any integration. No automatic crawling.
+  - type: input
+    id: publisher
+    attributes:
+      label: Publication or repository and its public website
+      placeholder: Journal name and https://example.org
+    validations:
+      required: true
+  - type: input
+    id: docs
+    attributes:
+      label: Public HTTPS API documentation
+      description: Use a documentation page without query parameters or credentials.
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scientific scope and editorial process
+      description: Identify relevant fields, editorial policy, preprint labels and corrections policy.
+    validations:
+      required: true
+  - type: textarea
+    id: samples
+    attributes:
+      label: Sample publications
+      description: Supply public article links or DOIs from different recent issues.
+    validations:
+      required: true
+  - type: textarea
+    id: permissions
+    attributes:
+      label: Reuse rights and API limits
+      description: Link to licensing terms, open-access evidence, free usage limits and update schedule. Say if authentication is needed without supplying any key.
+    validations:
+      required: true
+  - type: checkboxes
+    id: public
+    attributes:
+      label: Public submission
+      options:
+        - label: I checked that this request contains only public information and no credentials.
+          required: true
